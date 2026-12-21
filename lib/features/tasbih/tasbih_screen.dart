@@ -133,16 +133,16 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                 Text(
                                   toArabicDigits(state.tasbihCount),
                                   style: const TextStyle(
-                                    fontFamily: 'Cairo',
-                                    fontSize: 58,
-                                    fontWeight: FontWeight.w800,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 60,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                     height: 1.1,
                                   ),
                                 ),
                                 Text(
                                   'من ${toArabicDigits(state.tasbihTarget)}',
-                                  style: const TextStyle(fontSize: 13, color: Colors.white60),
+                                  style: const TextStyle(fontFamily: 'Amiri', fontSize: 15, color: Colors.white70),
                                 ),
                               ],
                             ),
