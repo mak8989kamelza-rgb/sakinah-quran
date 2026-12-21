@@ -1,0 +1,190 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/models.dart';
+import '../data/prayer_times.dart';
+
+/// حالة التطبيق العامة: الإعدادات، آخر موضع قراءة، المفضلة، السبحة، تقدّم الأذكار.
+class AppState extends ChangeNotifier {
+  AppState(this._prefs) {
+    _themeMode = _readTheme();
+    _fontScale = _prefs.getDouble(_kFontScale) ?? 1.0;
+    _lastRead = ReadingPosition.fromJsonString(_prefs.getString(_kLastRead));
+    _favorites = (_prefs.getStringList(_kFavorites) ?? const []).toSet();
+    _tasbihCount = _prefs.getInt(_kTasbihCount) ?? 0;
+    _tasbihTarget = _prefs.getInt(_kTasbihTarget) ?? 33;
+    _tasbihDhikr = _prefs.getString(_kTasbihDhikr) ?? 'سبحان الله';
+    _cityId = _prefs.getString(_kCity) ?? 'cairo';
+    _method = CalcMethod.values.firstWhere(
+      (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
+      orElse: () => CalcMethod.egyptian,
+    );
+    _loadAdhkarProgress();
+  }
+
+  static const _kTheme = 'theme_mode';
+  static const _kFontScale = 'quran_font_scale';
+  static const _kLastRead = 'last_read';
+  static const _kFavorites = 'favorites';
+  static const _kTasbihCount = 'tasbih_count';
+  static const _kTasbihTarget = 'tasbih_target';
+  static const _kTasbihDhikr = 'tasbih_dhikr';
+  static const _kCity = 'prayer_city';
+  static const _kMethod = 'prayer_method';
+  static const _kAdhkar = 'adhkar_progress';
+  static const _kAdhkarDay = 'adhkar_progress_day';
+
+  final SharedPreferences _prefs;
+
+  static Future<AppState> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    return AppState(prefs);
+  }
+
+  // ---------- الثيم ----------
+  late ThemeMode _themeMode;
+  ThemeMode get themeMode => _themeMode;
+
+  ThemeMode _readTheme() {
+    final v = _prefs.getString(_kTheme) ?? 'system';
+    return switch (v) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    notifyListeners();
+    await _prefs.setString(_kTheme, mode.name);
+  }
+
+  // ---------- حجم خط المصحف ----------
+  late double _fontScale;
+  double get fontScale => _fontScale;
+
+  Future<void> setFontScale(double value) async {
+    _fontScale = value.clamp(0.8, 2.0);
+    notifyListeners();
+    await _prefs.setDouble(_kFontScale, _fontScale);
+  }
+
+  // ---------- آخر موضع قراءة ----------
+  ReadingPosition? _lastRead;
+  ReadingPosition? get lastRead => _lastRead;
+
+  Future<void> saveReadingPosition(int surah, int ayah) async {
+    if (surah < 1 || surah > 114 || ayah < 1) return;
+    _lastRead = ReadingPosition(surah: surah, ayah: ayah);
+    notifyListeners();
+    await _prefs.setString(_kLastRead, _lastRead!.encode());
+  }
+
+  // ---------- المفضلة ----------
+  late Set<String> _favorites;
+  Set<String> get favorites => Set.unmodifiable(_favorites);
+
+  static String favKey(int surah, int ayah) => '$surah:$ayah';
+
+  bool isFavorite(int surah, int ayah) => _favorites.contains(favKey(surah, ayah));
+
+  Future<void> toggleFavorite(int surah, int ayah) async {
+    final key = favKey(surah, ayah);
+    if (!_favorites.remove(key)) _favorites.add(key);
+    notifyListeners();
+    await _prefs.setStringList(_kFavorites, _favorites.toList());
+  }
+
+  // ---------- السبحة ----------
+  late int _tasbihCount;
+  late int _tasbihTarget;
+  late String _tasbihDhikr;
+
+  int get tasbihCount => _tasbihCount;
+  int get tasbihTarget => _tasbihTarget;
+  String get tasbihDhikr => _tasbihDhikr;
+
+  /// يزيد العدّاد واحدة ويعيد العدد الجديد.
+  Future<int> tasbihTap() async {
+    _tasbihCount += 1;
+    notifyListeners();
+    await _prefs.setInt(_kTasbihCount, _tasbihCount);
+    return _tasbihCount;
+  }
+
+  Future<void> tasbihReset() async {
+    _tasbihCount = 0;
+    notifyListeners();
+    await _prefs.setInt(_kTasbihCount, 0);
+  }
+
+  Future<void> tasbihSetTarget(int target) async {
+    _tasbihTarget = target < 1 ? 1 : target;
+    notifyListeners();
+    await _prefs.setInt(_kTasbihTarget, _tasbihTarget);
+  }
+
+  Future<void> tasbihSetDhikr(String dhikr) async {
+    _tasbihDhikr = dhikr;
+    notifyListeners();
+    await _prefs.setString(_kTasbihDhikr, dhikr);
+  }
+
+  // ---------- المواقيت ----------
+  late String _cityId;
+  late CalcMethod _method;
+
+  String get cityId => _cityId;
+  CalcMethod get method => _method;
+  City get city => Cities.byId(_cityId);
+
+  Future<void> setCity(String id) async {
+    _cityId = id;
+    notifyListeners();
+    await _prefs.setString(_kCity, id);
+  }
+
+  Future<void> setMethod(CalcMethod m) async {
+    _method = m;
+    notifyListeners();
+    await _prefs.setString(_kMethod, m.name);
+  }
+
+  // ---------- تقدّم الأذكار (عدّاد لكل ذكر، يتصفّر كل يوم) ----------
+  final Map<String, int> _adhkarCounts = {};
+
+  void _loadAdhkarProgress() {
+    final day = _prefs.getString(_kAdhkarDay);
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    if (day != today) return; // يوم جديد: نبدأ من صفر
+    final raw = _prefs.getString(_kAdhkar);
+    if (raw == null) return;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      map.forEach((k, v) => _adhkarCounts[k] = (v as num).toInt());
+    } catch (_) {}
+  }
+
+  int adhkarCount(String dhikrId) => _adhkarCounts[dhikrId] ?? 0;
+
+  Future<int> adhkarTap(String dhikrId) async {
+    final next = (_adhkarCounts[dhikrId] ?? 0) + 1;
+    _adhkarCounts[dhikrId] = next;
+    notifyListeners();
+    await _prefs.setString(_kAdhkar, jsonEncode(_adhkarCounts));
+    await _prefs.setString(
+        _kAdhkarDay, DateTime.now().toIso8601String().substring(0, 10));
+    return next;
+  }
+
+  Future<void> adhkarResetCategory(List<String> ids) async {
+    for (final id in ids) {
+      _adhkarCounts.remove(id);
+    }
+    notifyListeners();
+    await _prefs.setString(_kAdhkar, jsonEncode(_adhkarCounts));
+  }
+}

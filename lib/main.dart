@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'core/app_state.dart';
+import 'core/theme.dart';
+import 'data/adhkar_repository.dart';
+import 'data/models.dart';
+import 'data/quran_repository.dart';
+import 'features/adhkar/adhkar_screen.dart';
+import 'features/asma/asma_screen.dart';
+import 'features/home/home_screen.dart';
+import 'features/prayer/prayer_screen.dart';
+import 'features/quran/favorites_screen.dart';
+import 'features/quran/quran_screen.dart';
+import 'features/quran/surah_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/tasbih/tasbih_screen.dart';
+import 'widgets/common.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.load();
+  final quran = QuranRepository();
+  await quran.load();
+  final adhkar = await AdhkarRepository.load();
+  final asma = await AsmaRepository.load();
+  runApp(SakinahApp(state: state, quran: quran, adhkar: adhkar, asma: asma));
+}
+
+class SakinahApp extends StatelessWidget {
+  const SakinahApp({
+    super.key,
+    required this.state,
+    required this.quran,
+    required this.adhkar,
+    required this.asma,
+  });
+
+  final AppState state;
+  final QuranRepository quran;
+  final AdhkarData adhkar;
+  final AsmaData asma;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScope(
+      state: state,
+      quran: quran,
+      adhkar: adhkar,
+      asma: asma,
+      child: AnimatedBuilder(
+        animation: state,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'سكينة',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: state.themeMode,
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: const HomeScreen(),
+            routes: {
+              '/quran': (_) => const QuranScreen(),
+              '/adhkar': (_) => const AdhkarScreen(),
+              '/tasbih': (_) => const TasbihScreen(),
+              '/prayer': (_) => const PrayerScreen(),
+              '/asma': (_) => const AsmaScreen(),
+              '/favorites': (_) => const FavoritesScreen(),
+              '/settings': (_) => const SettingsScreen(),
+            },
+            onGenerateRoute: (settings) {
+              final name = settings.name ?? '/';
+              if (name.startsWith('/surah/')) {
+                final parts = name.split('/');
+                final number = int.tryParse(parts[2]) ?? 1;
+                final ayah = parts.length > 3 ? int.tryParse(parts[3]) : null;
+                return MaterialPageRoute(
+                  settings: settings,
+                  builder: (_) => SurahScreen(
+                    surahNumber: number.clamp(1, 114),
+                    initialAyah: ayah,
+                  ),
+                );
+              }
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const HomeScreen(),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

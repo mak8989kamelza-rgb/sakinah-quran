@@ -1,0 +1,245 @@
+import 'dart:math' as math;
+
+/// حساب مواقيت الصلاة على الجهاز بدون إنترنت
+/// (خوارزمية PrayTimes المعتمدة على موقع الشمس، نسخة مبسّطة).
+enum Prayer { fajr, sunrise, dhuhr, asr, maghrib, isha }
+
+extension PrayerLabel on Prayer {
+  String get label => switch (this) {
+        Prayer.fajr => 'الفجر',
+        Prayer.sunrise => 'الشروق',
+        Prayer.dhuhr => 'الظهر',
+        Prayer.asr => 'العصر',
+        Prayer.maghrib => 'المغرب',
+        Prayer.isha => 'العشاء',
+      };
+}
+
+enum CalcMethod { egyptian, mwl, ummAlQura, karachi }
+
+extension CalcMethodLabel on CalcMethod {
+  String get label => switch (this) {
+        CalcMethod.egyptian => 'الهيئة المصرية العامة للمساحة',
+        CalcMethod.mwl => 'رابطة العالم الإسلامي',
+        CalcMethod.ummAlQura => 'أم القرى (مكة)',
+        CalcMethod.karachi => 'جامعة العلوم الإسلامية (كراتشي)',
+      };
+
+  double get fajrAngle => switch (this) {
+        CalcMethod.egyptian => 19.5,
+        CalcMethod.mwl => 18.0,
+        CalcMethod.ummAlQura => 18.5,
+        CalcMethod.karachi => 18.0,
+      };
+
+  double get ishaAngle => switch (this) {
+        CalcMethod.egyptian => 17.5,
+        CalcMethod.mwl => 17.0,
+        CalcMethod.ummAlQura => 0, // ٩٠ دقيقة بعد المغرب
+        CalcMethod.karachi => 18.0,
+      };
+}
+
+class City {
+  const City({
+    required this.id,
+    required this.name,
+    required this.lat,
+    required this.lng,
+    required this.utcOffset,
+  });
+
+  final String id;
+  final String name;
+  final double lat;
+  final double lng;
+  final Duration utcOffset;
+}
+
+class Cities {
+  static const all = <City>[
+    City(id: 'cairo', name: 'القاهرة', lat: 30.0444, lng: 31.2357, utcOffset: Duration(hours: 2)),
+    City(id: 'alex', name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, utcOffset: Duration(hours: 2)),
+    City(id: 'giza', name: 'الجيزة', lat: 30.0131, lng: 31.2089, utcOffset: Duration(hours: 2)),
+    City(id: 'mansoura', name: 'المنصورة', lat: 31.0409, lng: 31.3785, utcOffset: Duration(hours: 2)),
+    City(id: 'tanta', name: 'طنطا', lat: 30.7865, lng: 31.0004, utcOffset: Duration(hours: 2)),
+    City(id: 'asyut', name: 'أسيوط', lat: 27.1809, lng: 31.1837, utcOffset: Duration(hours: 2)),
+    City(id: 'aswan', name: 'أسوان', lat: 24.0889, lng: 32.8998, utcOffset: Duration(hours: 2)),
+    City(id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lng: 32.3019, utcOffset: Duration(hours: 2)),
+    City(id: 'makkah', name: 'مكة المكرمة', lat: 21.3891, lng: 39.8579, utcOffset: Duration(hours: 3)),
+    City(id: 'madinah', name: 'المدينة المنورة', lat: 24.5247, lng: 39.5692, utcOffset: Duration(hours: 3)),
+    City(id: 'riyadh', name: 'الرياض', lat: 24.7136, lng: 46.6753, utcOffset: Duration(hours: 3)),
+    City(id: 'jeddah', name: 'جدة', lat: 21.4858, lng: 39.1925, utcOffset: Duration(hours: 3)),
+    City(id: 'dubai', name: 'دبي', lat: 25.2048, lng: 55.2708, utcOffset: Duration(hours: 4)),
+    City(id: 'doha', name: 'الدوحة', lat: 25.2854, lng: 51.531, utcOffset: Duration(hours: 3)),
+    City(id: 'kuwait', name: 'الكويت', lat: 29.3759, lng: 47.9774, utcOffset: Duration(hours: 3)),
+    City(id: 'amman', name: 'عمّان', lat: 31.9539, lng: 35.9106, utcOffset: Duration(hours: 3)),
+    City(id: 'beirut', name: 'بيروت', lat: 33.8938, lng: 35.5018, utcOffset: Duration(hours: 2)),
+    City(id: 'baghdad', name: 'بغداد', lat: 33.3152, lng: 44.3661, utcOffset: Duration(hours: 3)),
+    City(id: 'khartoum', name: 'الخرطوم', lat: 15.5007, lng: 32.5599, utcOffset: Duration(hours: 2)),
+    City(id: 'tunis', name: 'تونس', lat: 36.8065, lng: 10.1815, utcOffset: Duration(hours: 1)),
+    City(id: 'algiers', name: 'الجزائر', lat: 36.7538, lng: 3.0588, utcOffset: Duration(hours: 1)),
+    City(id: 'rabat', name: 'الرباط', lat: 34.0209, lng: -6.8416, utcOffset: Duration(hours: 1)),
+    City(id: 'istanbul', name: 'إستانبول', lat: 41.0082, lng: 28.9784, utcOffset: Duration(hours: 3)),
+    City(id: 'london', name: 'لندن', lat: 51.5074, lng: -0.1278, utcOffset: Duration.zero),
+    City(id: 'paris', name: 'باريس', lat: 48.8566, lng: 2.3522, utcOffset: Duration(hours: 1)),
+    City(id: 'berlin', name: 'برلين', lat: 52.52, lng: 13.405, utcOffset: Duration(hours: 1)),
+    City(id: 'newyork', name: 'نيويورك', lat: 40.7128, lng: -74.006, utcOffset: Duration(hours: -5)),
+    City(id: 'toronto', name: 'تورونتو', lat: 43.6532, lng: -79.3832, utcOffset: Duration(hours: -5)),
+  ];
+
+  static City byId(String id) =>
+      all.firstWhere((c) => c.id == id, orElse: () => all.first);
+}
+
+class PrayerTimes {
+  PrayerTimes._(this.times);
+
+  /// المواقيت كـ UTC؛ للعرض أضف توقيت المدينة.
+  final Map<Prayer, DateTime> times;
+
+  static const _deg = math.pi / 180.0;
+
+  static double _sin(double d) => math.sin(d * _deg);
+  static double _cos(double d) => math.cos(d * _deg);
+  static double _tan(double d) => math.tan(d * _deg);
+  static double _arcsin(double x) => math.asin(x) / _deg;
+  static double _arccos(double x) => math.acos(x) / _deg;
+  static double _arctan2(double y, double x) => math.atan2(y, x) / _deg;
+  static double _arccot(double x) => math.atan(1 / x) / _deg;
+  static double _fixAngle(double a) => _fix(a, 360);
+  static double _fixHour(double a) => _fix(a, 24);
+
+  static double _fix(double a, double b) {
+    final r = a - b * (a / b).floorToDouble();
+    return r < 0 ? r + b : r;
+  }
+
+  static double _julian(int year, int month, int day) {
+    var y = year, m = month;
+    if (m <= 2) {
+      y -= 1;
+      m += 12;
+    }
+    final a = (y / 100).floorToDouble();
+    final b = 2 - a + (a / 4).floorToDouble();
+    return (365.25 * (y + 4716)).floorToDouble() +
+        (30.6001 * (m + 1)).floorToDouble() +
+        day +
+        b -
+        1524.5;
+  }
+
+  static double _sunDeclination(double jd) {
+    final d = jd - 2451545.0;
+    final g = _fixAngle(357.529 + 0.98560028 * d);
+    final q = _fixAngle(280.459 + 0.98564736 * d);
+    final l = _fixAngle(q + 1.915 * _sin(g) + 0.020 * _sin(2 * g));
+    final e = 23.439 - 0.00000036 * d;
+    return _arcsin(_sin(e) * _sin(l));
+  }
+
+  static double _equationOfTime(double jd) {
+    final d = jd - 2451545.0;
+    final g = _fixAngle(357.529 + 0.98560028 * d);
+    final q = _fixAngle(280.459 + 0.98564736 * d);
+    final l = _fixAngle(q + 1.915 * _sin(g) + 0.020 * _sin(2 * g));
+    final e = 23.439 - 0.00000036 * d;
+    var ra = _arctan2(_cos(e) * _sin(l), _cos(l)) / 15;
+    ra = _fixHour(ra);
+    return q / 15 - ra;
+  }
+
+  /// يحسب مواقيت يوم كامل لمدينة وطريقة حساب.
+  factory PrayerTimes.compute({
+    required DateTime date,
+    required City city,
+    required CalcMethod method,
+  }) {
+    final jd = _julian(date.year, date.month, date.day) - city.lng / (15 * 24);
+
+    double midDay(double guess) {
+      final eqt = _equationOfTime(jd + guess / 24);
+      return _fixHour(12 - eqt);
+    }
+
+    double sunAngleTime(double angle, double guess, {required bool ccw}) {
+      final decl = _sunDeclination(jd + guess / 24);
+      final noon = midDay(guess);
+      final numerator = -_sin(angle) - _sin(decl) * _sin(city.lat);
+      final denominator = _cos(decl) * _cos(city.lat);
+      final ratio = (numerator / denominator).clamp(-1.0, 1.0);
+      final t = _arccos(ratio) / 15;
+      return noon + (ccw ? -t : t);
+    }
+
+    double asrTime(double guess) {
+      final decl = _sunDeclination(jd + guess / 24);
+      final angle = -_arccot(1 + _tan((city.lat - decl).abs()));
+      return sunAngleTime(angle, guess, ccw: false);
+    }
+
+    // تخمين ابتدائي ثم تكرار مرتين لدقة أعلى.
+    var fajr = sunAngleTime(method.fajrAngle, 5, ccw: true);
+    var sunrise = sunAngleTime(0.833, 6, ccw: true);
+    var dhuhr = midDay(12);
+    var asr = asrTime(13);
+    var maghrib = sunAngleTime(0.833, 18, ccw: false);
+    var isha = method == CalcMethod.ummAlQura
+        ? maghrib + 1.5
+        : sunAngleTime(method.ishaAngle, 18, ccw: false);
+
+    for (var i = 0; i < 2; i++) {
+      fajr = sunAngleTime(method.fajrAngle, fajr, ccw: true);
+      sunrise = sunAngleTime(0.833, sunrise, ccw: true);
+      dhuhr = midDay(dhuhr);
+      asr = asrTime(asr);
+      maghrib = sunAngleTime(0.833, maghrib, ccw: false);
+      isha = method == CalcMethod.ummAlQura
+          ? maghrib + 1.5
+          : sunAngleTime(method.ishaAngle, isha, ccw: false);
+    }
+
+    // تحويل الساعات المحلية الوسطية إلى لحظات UTC.
+    final base = DateTime.utc(date.year, date.month, date.day);
+    DateTime toUtc(double hours) {
+      final utcHours = hours - city.lng / 15;
+      return base.add(Duration(seconds: (utcHours * 3600).round()));
+    }
+
+    return PrayerTimes._({
+      Prayer.fajr: toUtc(fajr),
+      Prayer.sunrise: toUtc(sunrise),
+      Prayer.dhuhr: toUtc(dhuhr),
+      Prayer.asr: toUtc(asr),
+      Prayer.maghrib: toUtc(maghrib),
+      Prayer.isha: toUtc(isha),
+    });
+  }
+
+  /// وقت الصلاة بتوقيت المدينة (ساعة الحائط).
+  DateTime local(Prayer p, City city) => times[p]!.add(city.utcOffset);
+
+  /// الصلاة القادمة بالنسبة للحظة [now]، مع اسم اليوم إن كانت غدًا.
+  ({Prayer prayer, DateTime at}) nextPrayer(DateTime now, City city) {
+    final ordered = [Prayer.fajr, Prayer.dhuhr, Prayer.asr, Prayer.maghrib, Prayer.isha];
+    for (final p in ordered) {
+      final at = times[p]!;
+      if (at.isAfter(now)) return (prayer: p, at: at);
+    }
+    // لا شيء متبقٍ اليوم: فجر الغد.
+    final tomorrow = PrayerTimes.compute(
+      date: DateTime.utc(now.year, now.month, now.day).add(const Duration(days: 1)),
+      city: city,
+      method: CalcMethod.egyptian,
+    );
+    return (prayer: Prayer.fajr, at: tomorrow.times[Prayer.fajr]!);
+  }
+
+  static String formatTime(DateTime dt) {
+    final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final m = dt.minute.toString().padLeft(2, '0');
+    final suffix = dt.hour < 12 ? 'ص' : 'م';
+    return '$h:$m $suffix';
+  }
+}
