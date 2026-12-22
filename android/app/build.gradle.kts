@@ -19,7 +19,7 @@ if (hasReleaseKey) {
 android {
     namespace = "com.sakinah.quran"
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    // بدون ndkVersion: التطبيق مفيش فيه كود native، وسحب الـ NDK في الـ CI بيكسر البناء أحيانًا.
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
