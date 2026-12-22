@@ -31,36 +31,62 @@ class PrayerScreen extends StatelessWidget {
           children: [
             Card(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.location_city_rounded, color: AppColors.gold),
-                      title: const Text('المدينة'),
-                      trailing: DropdownButton<String>(
+                    Row(
+                      children: [
+                        const Icon(Icons.location_city_rounded, color: AppColors.gold, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('المدينة',
+                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Spacer(),
+                        Text(city.name,
+                            style: const TextStyle(fontSize: 12, color: AppColors.gold)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
                         value: city.id,
-                        underline: const SizedBox.shrink(),
+                        isExpanded: true,
+                        borderRadius: BorderRadius.circular(14),
                         items: [
                           for (final c in Cities.all)
-                            DropdownMenuItem(value: c.id, child: Text(c.name)),
+                            DropdownMenuItem(
+                              value: c.id,
+                              child: Text(c.name,
+                                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                            ),
                         ],
                         onChanged: (value) {
                           if (value != null) state.setCity(value);
                         },
                       ),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.calculate_rounded, color: AppColors.gold),
-                      title: const Text('طريقة الحساب'),
-                      subtitle: Text(state.method.label,
-                          style: const TextStyle(fontSize: 11.5)),
-                      trailing: DropdownButton<CalcMethod>(
+                    const Divider(height: 18),
+                    Row(
+                      children: [
+                        const Icon(Icons.calculate_rounded, color: AppColors.gold, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('طريقة الحساب',
+                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonHideUnderline(
+                      child: DropdownButton<CalcMethod>(
                         value: state.method,
-                        underline: const SizedBox.shrink(),
+                        isExpanded: true,
+                        borderRadius: BorderRadius.circular(14),
                         items: [
                           for (final m in CalcMethod.values)
-                            DropdownMenuItem(value: m, child: Text(m.label)),
+                            DropdownMenuItem(
+                              value: m,
+                              child: Text(m.label,
+                                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                            ),
                         ],
                         onChanged: (value) {
                           if (value != null) state.setMethod(value);
