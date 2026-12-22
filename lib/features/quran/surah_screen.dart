@@ -114,7 +114,7 @@ class _SurahScreenState extends State<SurahScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
