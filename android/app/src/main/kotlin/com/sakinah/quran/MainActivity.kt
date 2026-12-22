@@ -1,4 +1,4 @@
-package com.sakinah.sakinah
+package com.sakinah.quran
 
 import io.flutter.embedding.android.FlutterActivity
 

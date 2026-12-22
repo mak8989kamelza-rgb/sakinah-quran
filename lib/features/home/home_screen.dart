@@ -154,7 +154,7 @@ class _Header extends StatelessWidget {
               const Icon(Icons.nightlight_round, color: AppColors.softGold, size: 22),
               const SizedBox(width: 8),
               Text(
-                'سكينة',
+                'سكينة القرآن',
                 style: TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 22,

@@ -52,7 +52,7 @@ class SakinahApp extends StatelessWidget {
         animation: state,
         builder: (context, _) {
           return MaterialApp(
-            title: 'سكينة',
+            title: 'سكينة القرآن',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
