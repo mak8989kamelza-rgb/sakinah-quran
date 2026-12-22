@@ -172,3 +172,18 @@
 
 - كل دفعة على `main` بتبني APK + AAB جديدين وترفعهم على Release «latest».
 - قبل رفع نسخة جديدة لمتجر: زوّد `version:` في `pubspec.yaml` (مثال `1.0.1+2`) — الجزء بعد `+` هو versionCode ولازم يزيد كل مرة.
+
+---
+
+## ١٠. ملفات البناء الجاهزة (آخر بناء ناجح)
+
+| الملف | الحجم | الرابط |
+| --- | --- | --- |
+| `sakinah-quran.aab` (للنشر على Play) | 52,085,521 بايت ≈ ٤٩.٧ ميجا | https://github.com/mak8989kamelza-rgb/sakinah-quran/releases/download/latest/sakinah-quran.aab |
+| `sakinah-quran.apk` (تثبيت مباشر) | 52,266,355 بايت ≈ ٤٩.٨ ميجا | https://github.com/mak8989kamelza-rgb/sakinah-quran/releases/download/latest/sakinah-quran.apk |
+
+**تحقق اتعمل على الملفات نفسها بعد البناء:**
+- الـ AAB ملف bundle سليم (فيه `BundleConfig.pb` و`base/manifest/AndroidManifest.xml`) وموقّع بشهادة `CN=Sakinah Quran` (نفس بصمة SHA-256 المكتوبة فوق).
+- الـ APK موقّع بـ APK Signature Scheme v2.
+- مانيفست الـ APK **مفيهوش** صلاحية الإنترنت ولا الموقع ولا جهات الاتصال ولا الكاميرا — مطابق لإجابة Data safety.
+- اسم التطبيق داخل المانيفست: «سكينة القرآن»، وapplicationId: `com.sakinah.quran`.
