@@ -18,6 +18,7 @@ class AppState extends ChangeNotifier {
     _tasbihDhikr = _prefs.getString(_kTasbihDhikr) ?? 'سبحان الله';
     _cityId = _prefs.getString(_kCity) ?? 'tahta';
     _cityChosen = _prefs.getBool(_kCityChosen) ?? false;
+    _onboarded = _prefs.getBool(_kOnboarded) ?? false;
     _method = CalcMethod.values.firstWhere(
       (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
       orElse: () => CalcMethod.egyptian,
@@ -35,6 +36,7 @@ class AppState extends ChangeNotifier {
   static const _kTasbihDhikr = 'tasbih_dhikr';
   static const _kCity = 'prayer_city';
   static const _kCityChosen = 'city_chosen';
+  static const _kOnboarded = 'onboarded';
   static const _kMethod = 'prayer_method';
   static const _kAdhkar = 'adhkar_progress';
   static const _kAdhkarDay = 'adhkar_progress_day';
@@ -155,6 +157,15 @@ class AppState extends ChangeNotifier {
 
   bool _cityChosen = false;
   bool get cityChosen => _cityChosen;
+
+  bool _onboarded = false;
+  bool get onboarded => _onboarded;
+
+  Future<void> setOnboarded(bool value) async {
+    _onboarded = value;
+    notifyListeners();
+    await _prefs.setBool(_kOnboarded, value);
+  }
 
   Future<void> setCityChosen(bool value) async {
     _cityChosen = value;

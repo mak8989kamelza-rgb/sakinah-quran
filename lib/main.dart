@@ -16,6 +16,7 @@ import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
 import 'features/quran/surah_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
@@ -100,6 +101,7 @@ class SakinahApp extends StatelessWidget {
               '/asma': (_) => const AsmaScreen(),
               '/favorites': (_) => const FavoritesScreen(),
               '/settings': (_) => const SettingsScreen(),
+              '/onboarding': (_) => const OnboardingScreen(),
               '/qibla': (_) => const QiblaScreen(),
               '/wird': (_) => const WirdScreen(),
               '/adhan': (_) => const AdhanSettingsScreen(),

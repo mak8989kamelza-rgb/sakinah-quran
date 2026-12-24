@@ -9,6 +9,7 @@ import '../asma/asma_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../quran/favorites_screen.dart';
 import '../qibla/qibla_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../settings/city_picker.dart';
 import '../quran/quran_screen.dart';
 import '../wird/wird_screen.dart';
@@ -30,19 +31,12 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskCity());
   }
 
-  /// أول تشغيل: نسأل عن المدينة بدل ما نفترض القاهرة.
+  /// أول تشغيل: المدينة ثم تفعيل الأذان بالأذونات.
   Future<void> _maybeAskCity() async {
     final state = AppScope.of(context).state;
-    if (state.cityChosen) return;
-    await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      backgroundColor: Theme.of(context).cardTheme.color,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => const CityPickerSheet(),
+    if (state.onboarded) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
     );
   }
 

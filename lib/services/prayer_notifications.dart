@@ -72,6 +72,24 @@ class PrayerNotifications {
     return await android.areNotificationsEnabled() ?? false;
   }
 
+  /// هل الأندرويد بيسمح بمنبهات دقيقة؟
+  static Future<bool> canScheduleExact() async {
+    await init();
+    final android = _android;
+    if (android == null) return true;
+    return await android.canScheduleExactNotifications() ?? false;
+  }
+
+  /// يطلب إذن المنبهات الدقيقة.
+  static Future<bool> requestExactPermission() async {
+    await init();
+    final android = _android;
+    if (android == null) return true;
+    final granted = await android.requestExactAlarmsPermission() ?? false;
+    exactAllowed = granted;
+    return granted;
+  }
+
   static Future<void> cancelAll() async {
     await init();
     await _plugin.cancelAll();
