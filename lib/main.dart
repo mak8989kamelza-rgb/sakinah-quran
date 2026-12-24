@@ -31,6 +31,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   HijriDate.init();
   final state = await AppState.load();
+  // تحقق من المواقيت مقابل المصدر في الخلفية — ما بيعطّلش فتح التطبيق.
+  final verification = state.verifyPrayerTimes();
   final quran = QuranRepository();
   await quran.load();
   final adhkar = await AdhkarRepository.load();
@@ -45,6 +47,7 @@ Future<void> main() async {
           method: state.method,
           prayers: state.adhanPrayers,
           muezzinId: state.muezzinId,
+          offsets: state.prayerOffsets,
         );
       }
     } catch (e) {
@@ -52,6 +55,22 @@ Future<void> main() async {
     }
   }
   runApp(SakinahApp(state: state, quran: quran, adhkar: adhkar, asma: asma));
+
+  // لو التحقق طلّع تصحيح، نعيد جدولة الأذان على المواقيت المصححة.
+  verification.then((ok) async {
+    if (!ok || kIsWeb || !state.adhanEnabled || state.prayerOffsets.isEmpty) return;
+    try {
+      await PrayerNotifications.scheduleAhead(
+        city: state.city,
+        method: state.method,
+        prayers: state.adhanPrayers,
+        muezzinId: state.muezzinId,
+        offsets: state.prayerOffsets,
+      );
+    } catch (e) {
+      debugPrint('reschedule after verification failed: $e');
+    }
+  });
 }
 
 class SakinahApp extends StatelessWidget {

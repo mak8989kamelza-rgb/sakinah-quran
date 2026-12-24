@@ -54,7 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final scope = AppScope.of(context);
     final state = scope.state;
     final city = state.city;
-    final today = PrayerTimes.compute(date: _now, city: city, method: state.method);
+    final today = PrayerTimes.compute(
+        date: _now, city: city, method: state.method, offsets: state.prayerOffsets);
     final next = today.nextPrayer(_now, city);
     final lastRead = state.lastRead;
 

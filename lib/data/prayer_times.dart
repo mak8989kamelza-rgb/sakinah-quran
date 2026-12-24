@@ -117,10 +117,13 @@ class Cities {
 }
 
 class PrayerTimes {
-  PrayerTimes._(this.times);
+  PrayerTimes._(this.times, [this.offsets = const {}]);
 
   /// المواقيت كـ UTC؛ للعرض أضف توقيت المدينة.
   final Map<Prayer, DateTime> times;
+
+  /// تصحيحات بالدقائق مطابقة لمصدر خارجي (موضع → عدد الدقائق).
+  final Map<Prayer, int> offsets;
 
   static const _deg = math.pi / 180.0;
 
@@ -179,6 +182,7 @@ class PrayerTimes {
     required DateTime date,
     required City city,
     required CalcMethod method,
+    Map<Prayer, int> offsets = const {},
   }) {
     final jd = _julian(date.year, date.month, date.day) - city.lng / (15 * 24);
 
@@ -231,14 +235,19 @@ class PrayerTimes {
       return base.add(Duration(seconds: (utcHours * 3600).round()));
     }
 
+    DateTime shift(Prayer p, DateTime at) {
+      final extra = offsets[p] ?? 0;
+      return extra == 0 ? at : at.add(Duration(minutes: extra));
+    }
+
     return PrayerTimes._({
-      Prayer.fajr: toUtc(fajr),
-      Prayer.sunrise: toUtc(sunrise),
-      Prayer.dhuhr: toUtc(dhuhr),
-      Prayer.asr: toUtc(asr),
-      Prayer.maghrib: toUtc(maghrib),
-      Prayer.isha: toUtc(isha),
-    });
+      Prayer.fajr: shift(Prayer.fajr, toUtc(fajr)),
+      Prayer.sunrise: shift(Prayer.sunrise, toUtc(sunrise)),
+      Prayer.dhuhr: shift(Prayer.dhuhr, toUtc(dhuhr)),
+      Prayer.asr: shift(Prayer.asr, toUtc(asr)),
+      Prayer.maghrib: shift(Prayer.maghrib, toUtc(maghrib)),
+      Prayer.isha: shift(Prayer.isha, toUtc(isha)),
+    }, offsets);
   }
 
   /// وقت الصلاة بتوقيت المدينة (ساعة الحائط) مع مراعاة التوقيت الصيفي.
@@ -271,6 +280,7 @@ class PrayerTimes {
       date: DateTime.utc(now.year, now.month, now.day).add(const Duration(days: 1)),
       city: city,
       method: CalcMethod.egyptian,
+      offsets: offsets,
     );
     return (prayer: Prayer.fajr, at: tomorrow.times[Prayer.fajr]!);
   }

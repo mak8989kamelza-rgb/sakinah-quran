@@ -5,6 +5,8 @@ import '../../data/prayer_times.dart';
 import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
+import '../../services/prayer_verify.dart';
+import '../../core/app_state.dart';
 
 class PrayerScreen extends StatelessWidget {
   const PrayerScreen({super.key});
@@ -14,7 +16,8 @@ class PrayerScreen extends StatelessWidget {
     final state = AppScope.of(context).state;
     final city = state.city;
     final now = DateTime.now();
-    final today = PrayerTimes.compute(date: now, city: city, method: state.method);
+    final today = PrayerTimes.compute(
+        date: now, city: city, method: state.method, offsets: state.prayerOffsets);
     final next = today.nextPrayer(now, city);
     final palette = context.palette;
     const order = [
@@ -78,7 +81,7 @@ class PrayerScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'المواقيت محسوبة على الجهاز من موقع الشمس — بدون إنترنت',
+                  'بتتحسب على الجهاز، وبتتأكد من المصدر أول ما النت يشتغل',
                   style: TextStyle(
                     fontFamily: 'Cairo',
                     fontSize: 10.5,
@@ -88,6 +91,8 @@ class PrayerScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _VerificationCard(state: state),
           const SizedBox(height: 14),
           SoftCard(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -118,6 +123,7 @@ class PrayerScreen extends StatelessWidget {
                             method: state.method,
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
+                            offsets: state.prayerOffsets,
                           );
                         }
                       }
@@ -149,6 +155,7 @@ class PrayerScreen extends StatelessWidget {
                             method: state.method,
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
+                            offsets: state.prayerOffsets,
                           );
                         }
                       }
@@ -193,6 +200,94 @@ class PrayerScreen extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// حالة التحقق من مصدر خارجي للمواقيت.
+class _VerificationCard extends StatelessWidget {
+  const _VerificationCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final verified = state.prayerTimesVerified;
+    final verification = state.verification;
+    final matched = verification != null && verification.offsets.isEmpty;
+    final diffs = verification == null
+        ? const <String>[]
+        : verification.offsets.entries
+            .map((e) => '${e.key.label} ${e.value > 0 ? '+' : '−'}${toArabicDigits(e.value.abs())} د')
+            .toList();
+
+    final title = state.verifying
+        ? 'بيتحقق من المواقيت...'
+        : verified
+            ? (matched ? 'المواقيت مطابقة للمصدر ✓' : 'المواقيت متحقَّق منها ✓')
+            : 'المواقيت محسوبة على الجهاز';
+
+    final subtitle = state.verifying
+        ? 'لحظة واحدة'
+        : verified
+            ? (matched
+                ? 'فرق أقل من دقيقتين — ${PrayerVerifyService.sourceLabel}'
+                : 'اتظبطت: ${diffs.join(' • ')}')
+            : 'من غير إنترنت — أول ما النت يشتغل هتتحقق لوحدها';
+
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Row(
+        children: [
+          Icon(
+            verified ? Icons.verified_rounded : Icons.wifi_off_rounded,
+            color: verified ? palette.accent : Theme.of(context).hintColor,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 10.5,
+                    height: 1.6,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (state.verifying)
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            TextButton(
+              onPressed: () => state.verifyPrayerTimes(force: true),
+              child: Text(
+                verified ? 'تحديث' : 'تحقّق',
+                style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: palette.accent),
+              ),
+            ),
         ],
       ),
     );

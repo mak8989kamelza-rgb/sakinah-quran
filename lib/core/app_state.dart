@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
 import '../data/prayer_times.dart';
+import '../services/prayer_verify.dart';
 
 /// حالة التطبيق العامة: الإعدادات، آخر موضع قراءة، المفضلة، السبحة، تقدّم الأذكار.
 class AppState extends ChangeNotifier {
@@ -26,6 +27,7 @@ class AppState extends ChangeNotifier {
     );
     _loadAdhkarProgress();
     _loadAdhanAndWird();
+    _loadVerification();
   }
 
   static const _kTheme = 'theme_mode';
@@ -51,6 +53,8 @@ class AppState extends ChangeNotifier {
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
   static const _kWirdLastDay = 'wird_last_complete_day';
+  static const _kVerify = 'prayer_verification';
+  static const _kVerifyDay = 'prayer_verification_day';
 
   final SharedPreferences _prefs;
 
@@ -186,14 +190,90 @@ class AppState extends ChangeNotifier {
 
   Future<void> setCity(String id) async {
     _cityId = id;
+    _verification = null;
     notifyListeners();
     await _prefs.setString(_kCity, id);
+    await _prefs.remove(_kVerify);
+    await _prefs.remove(_kVerifyDay);
   }
 
   Future<void> setMethod(CalcMethod m) async {
     _method = m;
+    _verification = null;
     notifyListeners();
     await _prefs.setString(_kMethod, m.name);
+    await _prefs.remove(_kVerify);
+    await _prefs.remove(_kVerifyDay);
+  }
+
+  // ---------- التحقق من المواقيت مقابل مصدر خارجي ----------
+  PrayerVerification? _verification;
+  bool _verifying = false;
+
+  /// آخر نتيجة تحقق محفوظة (null يعني المواقيت محسوبة محليًا بس).
+  PrayerVerification? get verification => _verification;
+  bool get verifying => _verifying;
+
+  /// التصحيحات المطبّقة على الحساب المحلي.
+  Map<Prayer, int> get prayerOffsets {
+    final v = _verification;
+    if (v == null) return const {};
+    if (v.cityId != _cityId || v.method != _method) return const {};
+    return v.offsets;
+  }
+
+  /// هل المواقيت الحالية متحقَّق منها (أو مطابقة) لمصدر خارجي؟
+  bool get prayerTimesVerified {
+    final v = _verification;
+    return v != null && v.cityId == _cityId && v.method == _method;
+  }
+
+  String get _verifyDayKey => _todayKey();
+
+  void _loadVerification() {
+    final raw = _prefs.getString(_kVerify);
+    if (raw == null) return;
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      _verification = PrayerVerification.fromJson(json);
+    } catch (_) {
+      _verification = null;
+    }
+  }
+
+  /// يتحقق من المواقيت لو فيه إنترنت (مرة كل يوم، أو لو [force]).
+  /// لو مفيش نت بيرجع false وبيسيب الحساب المحلي شغال عادي.
+  Future<bool> verifyPrayerTimes({bool force = false}) async {
+    if (_verifying) return false;
+    final today = _verifyDayKey;
+    if (!force && _prefs.getString(_kVerifyDay) == today && prayerTimesVerified) {
+      return true;
+    }
+    _verifying = true;
+    notifyListeners();
+    try {
+      final result = await PrayerVerifyService.check(
+        city: city,
+        method: _method,
+        date: DateTime.now(),
+      );
+      if (result == null) return false;
+      _verification = result;
+      await _prefs.setString(_kVerify, jsonEncode(result.toJson()));
+      await _prefs.setString(_kVerifyDay, today);
+      return true;
+    } finally {
+      _verifying = false;
+      notifyListeners();
+    }
+  }
+
+  /// يشيل التصحيح ويرجع للحساب المحلي.
+  Future<void> clearVerification() async {
+    _verification = null;
+    notifyListeners();
+    await _prefs.remove(_kVerify);
+    await _prefs.remove(_kVerifyDay);
   }
 
   // ---------- تقدّم الأذكار (عدّاد لكل ذكر، يتصفّر كل يوم) ----------

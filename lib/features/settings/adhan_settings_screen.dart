@@ -40,6 +40,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       method: state.method,
       prayers: state.adhanPrayers,
       muezzinId: state.muezzinId,
+      offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);
     if (!mounted) return;

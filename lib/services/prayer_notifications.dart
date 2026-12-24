@@ -137,6 +137,7 @@ class PrayerNotifications {
     required CalcMethod method,
     required Set<Prayer> prayers,
     required String muezzinId,
+    Map<Prayer, int> offsets = const {},
     int days = 10,
   }) async {
     await init();
@@ -153,7 +154,8 @@ class PrayerNotifications {
     var scheduled = 0;
     for (var day = 0; day < days; day++) {
       final date = now.add(Duration(days: day));
-      final times = PrayerTimes.compute(date: date, city: city, method: method);
+      final times = PrayerTimes.compute(
+          date: date, city: city, method: method, offsets: offsets);
       for (final prayer in prayers) {
         final instant = times.times[prayer];
         if (instant == null || !instant.isAfter(now)) continue;
