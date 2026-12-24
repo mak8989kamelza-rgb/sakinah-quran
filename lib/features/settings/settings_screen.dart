@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import 'adhan_settings_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -75,6 +76,24 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
+                ),
+              ),
+            ),
+            const SectionHeader('الأذان والتنبيهات'),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.notifications_active_rounded,
+                    color: AppColors.gold),
+                title: const Text('أذان تلقائي في وقت كل صلاة'),
+                subtitle: Text(
+                  state.adhanEnabled
+                      ? 'مفعّل — مجدول ${state.adhanScheduledCount} أذان'
+                      : 'مقفول — اضغط للتفعيل',
+                  style: const TextStyle(fontSize: 11.5),
+                ),
+                trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdhanSettingsScreen()),
                 ),
               ),
             ),

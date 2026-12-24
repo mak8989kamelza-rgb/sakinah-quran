@@ -1,0 +1,169 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../data/prayer_times.dart';
+
+/// مؤذن متاح للاختيار (ملفات صوتية بترخيص CC0 مدمجة في التطبيق).
+class Muezzin {
+  const Muezzin({required this.id, required this.name, required this.asset});
+
+  final String id;
+  final String name;
+  final String asset; // اسم الملف في res/raw بدون الامتداد
+
+  static const all = <Muezzin>[
+    Muezzin(id: 'adhan_1', name: 'أذان قصير (٤٢ ثانية)', asset: 'adhan_1'),
+    Muezzin(id: 'adhan_2', name: 'أذان كامل (دقيقة و٢٦ ثانية)', asset: 'adhan_2'),
+  ];
+
+  static Muezzin byId(String id) =>
+      all.firstWhere((m) => m.id == id, orElse: () => all.first);
+}
+
+/// جدولة إشعارات الأذان في نفس وقت كل صلاة، وتشتغل والتطبيق مقفول.
+class PrayerNotifications {
+  static final _plugin = FlutterLocalNotificationsPlugin();
+  static bool _initialized = false;
+  static bool exactAllowed = true;
+
+  static const _channelId = 'adhan_channel';
+
+  static Future<void> init() async {
+    if (_initialized) return;
+    try {
+      tzdata.initializeTimeZones();
+      final info = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(info.identifier));
+    } catch (e) {
+      debugPrint('timezone init failed: $e');
+    }
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    );
+    await _plugin.initialize(settings: settings);
+    _initialized = true;
+  }
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  /// يطلب إذن الإشعارات (أندرويد ١٣+) وإذن المنبهات الدقيقة.
+  static Future<bool> requestPermissions() async {
+    await init();
+    final android = _android;
+    if (android == null) return true;
+    final granted = await android.requestNotificationsPermission() ?? false;
+    exactAllowed = await android.requestExactAlarmsPermission() ?? false;
+    if (!exactAllowed) {
+      exactAllowed = await android.canScheduleExactNotifications() ?? false;
+    }
+    return granted;
+  }
+
+  static Future<bool> notificationsEnabled() async {
+    await init();
+    final android = _android;
+    if (android == null) return true;
+    return await android.areNotificationsEnabled() ?? false;
+  }
+
+  static Future<void> cancelAll() async {
+    await init();
+    await _plugin.cancelAll();
+  }
+
+  /// يعرض أذانًا فوريًا للتجربة.
+  static Future<void> showNow({
+    required String muezzinId,
+    required String prayerLabel,
+  }) async {
+    await init();
+    final muezzin = Muezzin.byId(muezzinId);
+    await _plugin.show(
+      id: 9999,
+      title: 'الأذان — $prayerLabel',
+      body: 'الله أكبر، الله أكبر',
+      notificationDetails: _details(muezzin),
+    );
+  }
+
+  static NotificationDetails _details(Muezzin muezzin) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        'الأذان',
+        channelDescription: 'أذان كل صلاة في وقتها بالظبط',
+        importance: Importance.max,
+        priority: Priority.high,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(muezzin.asset),
+        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        styleInformation: const BigTextStyleInformation(''),
+        color: const Color(0xFF0B3B2E),
+        enableVibration: true,
+        fullScreenIntent: false,
+      ),
+    );
+  }
+
+  /// يجدول أذان الأيام القادمة لكل الصلوات المفعّلة.
+  /// يرجع عدد الإشعارات المجدولة.
+  static Future<int> scheduleAhead({
+    required City city,
+    required CalcMethod method,
+    required Set<Prayer> prayers,
+    required String muezzinId,
+    int days = 10,
+  }) async {
+    await init();
+    await _plugin.cancelAll();
+    if (prayers.isEmpty) return 0;
+
+    final muezzin = Muezzin.byId(muezzinId);
+    final details = _details(muezzin);
+    final mode = exactAllowed
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    final now = DateTime.now();
+    var scheduled = 0;
+    for (var day = 0; day < days; day++) {
+      final date = now.add(Duration(days: day));
+      final times = PrayerTimes.compute(date: date, city: city, method: method);
+      for (final prayer in prayers) {
+        final instant = times.times[prayer];
+        if (instant == null || !instant.isAfter(now)) continue;
+        final when = tz.TZDateTime.from(instant, tz.local);
+        final id = day * 10 + prayer.index;
+        try {
+          await _plugin.zonedSchedule(
+            id: id,
+            title: 'حان وقت صلاة ${prayer.label}',
+            body: 'الله أكبر، الله أكبر — ${city.name}',
+            scheduledDate: when,
+            notificationDetails: details,
+            androidScheduleMode: mode,
+            payload: 'prayer:${prayer.name}',
+          );
+          scheduled++;
+        } catch (e) {
+          debugPrint('schedule failed for $prayer day $day: $e');
+        }
+      }
+    }
+    return scheduled;
+  }
+
+  /// المواقيت القادمة المجدولة (للعرض في الإعدادات).
+  static Future<int> pendingCount() async {
+    await init();
+    final list = await _plugin.pendingNotificationRequests();
+    return list.length;
+  }
+}

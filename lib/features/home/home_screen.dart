@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../data/hijri.dart';
 import '../../data/prayer_times.dart';
 import '../../widgets/common.dart';
 import '../adhkar/adhkar_screen.dart';
 import '../asma/asma_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../quran/favorites_screen.dart';
+import '../qibla/qibla_screen.dart';
 import '../quran/quran_screen.dart';
+import '../wird/wird_screen.dart';
 import '../quran/surah_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasbih/tasbih_screen.dart';
@@ -81,6 +84,18 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.bookmark_rounded,
                       onTap: () => _push(context, const FavoritesScreen()),
                     ),
+                    SectionTile(
+                      title: 'اتجاه القبلة',
+                      subtitle: 'بوصلة الكعبة',
+                      icon: Icons.explore_rounded,
+                      onTap: () => _push(context, const QiblaScreen()),
+                    ),
+                    SectionTile(
+                      title: 'الورد اليومي',
+                      subtitle: 'ورد وختمة',
+                      icon: Icons.track_changes_rounded,
+                      onTap: () => _push(context, const WirdScreen()),
+                    ),
                   ],
                 ),
               ),
@@ -122,7 +137,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localNext = next.at.add(city.utcOffset);
+    final localNext = PrayerTimes.inCity(next.at, city);
     final greeting = now.hour < 12
         ? 'صباح الخير'
         : now.hour < 18
@@ -165,7 +180,7 @@ class _Header extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                arabicDate(now),
+                HijriDate.fromGregorian(now).format(),
                 style: const TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 12,
@@ -208,14 +223,32 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            city.name,
-            style: const TextStyle(fontSize: 11, color: Colors.white54),
+          Row(
+            children: [
+              Text(
+                city.name,
+                style: const TextStyle(fontSize: 11, color: Colors.white54),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'باقي ${_countdown(next.at, now)}',
+                style: const TextStyle(fontSize: 11, color: Colors.white54),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+String _countdown(DateTime target, DateTime now) {
+  var diff = target.difference(now);
+  if (diff.isNegative) diff = Duration.zero;
+  final hours = diff.inHours;
+  final minutes = diff.inMinutes % 60;
+  if (hours > 0) return '${toArabicDigits(hours)} س ${toArabicDigits(minutes)} د';
+  return '${toArabicDigits(minutes)} دقيقة';
 }
 
 class _ContinueReading extends StatelessWidget {

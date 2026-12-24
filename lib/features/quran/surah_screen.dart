@@ -57,7 +57,17 @@ class _SurahScreenState extends State<SurahScreen> {
 
   Future<void> _persistPosition() async {
     if (!mounted) return;
-    await AppScope.of(context).state.saveReadingPosition(widget.surahNumber, _visibleAyah);
+    final scope = AppScope.of(context);
+    final state = scope.state;
+    final previous = state.lastRead;
+    final oldIndex = previous == null
+        ? 0
+        : scope.quran.cumulativeIndex(previous.surah, previous.ayah);
+    final newIndex = scope.quran.cumulativeIndex(widget.surahNumber, _visibleAyah);
+    await state.saveReadingPosition(widget.surahNumber, _visibleAyah);
+    if (newIndex > oldIndex) {
+      await state.addWirdAyahs(newIndex - oldIndex);
+    }
   }
 
   @override

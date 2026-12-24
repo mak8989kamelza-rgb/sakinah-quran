@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -14,7 +15,11 @@ import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
 import 'features/quran/surah_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/qibla/qibla_screen.dart';
+import 'features/settings/adhan_settings_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
+import 'features/wird/wird_screen.dart';
+import 'services/prayer_notifications.dart';
 import 'widgets/common.dart';
 
 Future<void> main() async {
@@ -24,6 +29,22 @@ Future<void> main() async {
   await quran.load();
   final adhkar = await AdhkarRepository.load();
   final asma = await AsmaRepository.load();
+  if (!kIsWeb) {
+    try {
+      await PrayerNotifications.init();
+      if (state.adhanEnabled) {
+        // إعادة جدولة الأذان في كل تشغيل (الأندرويد بيمسح الجدولة بعد إعادة التشغيل أحيانًا).
+        await PrayerNotifications.scheduleAhead(
+          city: state.city,
+          method: state.method,
+          prayers: state.adhanPrayers,
+          muezzinId: state.muezzinId,
+        );
+      }
+    } catch (e) {
+      debugPrint('notifications init failed: $e');
+    }
+  }
   runApp(SakinahApp(state: state, quran: quran, adhkar: adhkar, asma: asma));
 }
 
@@ -77,6 +98,9 @@ class SakinahApp extends StatelessWidget {
               '/asma': (_) => const AsmaScreen(),
               '/favorites': (_) => const FavoritesScreen(),
               '/settings': (_) => const SettingsScreen(),
+              '/qibla': (_) => const QiblaScreen(),
+              '/wird': (_) => const WirdScreen(),
+              '/adhan': (_) => const AdhanSettingsScreen(),
             },
             onGenerateRoute: (settings) {
               final name = settings.name ?? '/';

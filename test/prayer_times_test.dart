@@ -7,7 +7,7 @@ void main() {
     name: 'القاهرة',
     lat: 30.0444,
     lng: 31.2357,
-    utcOffset: Duration(hours: 2),
+    timeZone: 'Africa/Cairo',
   );
 
   test('مواقيت القاهرة مرتبة ترتيبًا صحيحًا', () {

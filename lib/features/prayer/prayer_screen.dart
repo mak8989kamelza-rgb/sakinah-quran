@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../data/prayer_times.dart';
+import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
 
 class PrayerScreen extends StatelessWidget {
@@ -61,7 +62,17 @@ class PrayerScreen extends StatelessWidget {
                             ),
                         ],
                         onChanged: (value) {
-                          if (value != null) state.setCity(value);
+                          if (value != null) {
+                            state.setCity(value);
+                            if (state.adhanEnabled) {
+                              PrayerNotifications.scheduleAhead(
+                                city: state.city,
+                                method: state.method,
+                                prayers: state.adhanPrayers,
+                                muezzinId: state.muezzinId,
+                              );
+                            }
+                          }
                         },
                       ),
                     ),
@@ -89,7 +100,17 @@ class PrayerScreen extends StatelessWidget {
                             ),
                         ],
                         onChanged: (value) {
-                          if (value != null) state.setMethod(value);
+                          if (value != null) {
+                            state.setMethod(value);
+                            if (state.adhanEnabled) {
+                              PrayerNotifications.scheduleAhead(
+                                city: state.city,
+                                method: state.method,
+                                prayers: state.adhanPrayers,
+                                muezzinId: state.muezzinId,
+                              );
+                            }
+                          }
                         },
                       ),
                     ),

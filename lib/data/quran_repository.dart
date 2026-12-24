@@ -83,6 +83,21 @@ class QuranRepository {
     _indexing = false;
   }
 
+  /// رقم الآية التراكمي في المصحف كله (١..٦٢٣٦) — بيستخدم لحساب تقدّم الختمة.
+  int cumulativeIndex(int surahNumber, int ayahNumber) {
+    if (_data == null) return 0;
+    var total = 0;
+    for (final s in _data!.surahs) {
+      if (s.number < surahNumber) {
+        total += s.ayahCount;
+        continue;
+      }
+      total += (ayahNumber - 1).clamp(0, s.ayahCount - 1);
+      break;
+    }
+    return total;
+  }
+
   /// بحث في كل آيات القرآن. يعيد أول [limit] نتيجة.
   List<SearchHit> search(String query, {int limit = 100}) {
     final q = normalizeArabic(query);

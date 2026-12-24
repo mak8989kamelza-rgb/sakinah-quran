@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
 /// حساب مواقيت الصلاة على الجهاز بدون إنترنت
 /// (خوارزمية PrayTimes المعتمدة على موقع الشمس، نسخة مبسّطة).
 enum Prayer { fajr, sunrise, dhuhr, asr, maghrib, isha }
@@ -46,50 +49,71 @@ class City {
     required this.name,
     required this.lat,
     required this.lng,
-    required this.utcOffset,
+    required this.timeZone,
   });
 
   final String id;
   final String name;
   final double lat;
   final double lng;
-  final Duration utcOffset;
+
+  /// المنطقة الزمنية IANA للمدينة — بتتعامل مع التوقيت الصيفي تلقائيًا.
+  final String timeZone;
 }
 
 class Cities {
   static const all = <City>[
-    City(id: 'cairo', name: 'القاهرة', lat: 30.0444, lng: 31.2357, utcOffset: Duration(hours: 2)),
-    City(id: 'alex', name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, utcOffset: Duration(hours: 2)),
-    City(id: 'giza', name: 'الجيزة', lat: 30.0131, lng: 31.2089, utcOffset: Duration(hours: 2)),
-    City(id: 'mansoura', name: 'المنصورة', lat: 31.0409, lng: 31.3785, utcOffset: Duration(hours: 2)),
-    City(id: 'tanta', name: 'طنطا', lat: 30.7865, lng: 31.0004, utcOffset: Duration(hours: 2)),
-    City(id: 'asyut', name: 'أسيوط', lat: 27.1809, lng: 31.1837, utcOffset: Duration(hours: 2)),
-    City(id: 'aswan', name: 'أسوان', lat: 24.0889, lng: 32.8998, utcOffset: Duration(hours: 2)),
-    City(id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lng: 32.3019, utcOffset: Duration(hours: 2)),
-    City(id: 'makkah', name: 'مكة المكرمة', lat: 21.3891, lng: 39.8579, utcOffset: Duration(hours: 3)),
-    City(id: 'madinah', name: 'المدينة المنورة', lat: 24.5247, lng: 39.5692, utcOffset: Duration(hours: 3)),
-    City(id: 'riyadh', name: 'الرياض', lat: 24.7136, lng: 46.6753, utcOffset: Duration(hours: 3)),
-    City(id: 'jeddah', name: 'جدة', lat: 21.4858, lng: 39.1925, utcOffset: Duration(hours: 3)),
-    City(id: 'dubai', name: 'دبي', lat: 25.2048, lng: 55.2708, utcOffset: Duration(hours: 4)),
-    City(id: 'doha', name: 'الدوحة', lat: 25.2854, lng: 51.531, utcOffset: Duration(hours: 3)),
-    City(id: 'kuwait', name: 'الكويت', lat: 29.3759, lng: 47.9774, utcOffset: Duration(hours: 3)),
-    City(id: 'amman', name: 'عمّان', lat: 31.9539, lng: 35.9106, utcOffset: Duration(hours: 3)),
-    City(id: 'beirut', name: 'بيروت', lat: 33.8938, lng: 35.5018, utcOffset: Duration(hours: 2)),
-    City(id: 'baghdad', name: 'بغداد', lat: 33.3152, lng: 44.3661, utcOffset: Duration(hours: 3)),
-    City(id: 'khartoum', name: 'الخرطوم', lat: 15.5007, lng: 32.5599, utcOffset: Duration(hours: 2)),
-    City(id: 'tunis', name: 'تونس', lat: 36.8065, lng: 10.1815, utcOffset: Duration(hours: 1)),
-    City(id: 'algiers', name: 'الجزائر', lat: 36.7538, lng: 3.0588, utcOffset: Duration(hours: 1)),
-    City(id: 'rabat', name: 'الرباط', lat: 34.0209, lng: -6.8416, utcOffset: Duration(hours: 1)),
-    City(id: 'istanbul', name: 'إستانبول', lat: 41.0082, lng: 28.9784, utcOffset: Duration(hours: 3)),
-    City(id: 'london', name: 'لندن', lat: 51.5074, lng: -0.1278, utcOffset: Duration.zero),
-    City(id: 'paris', name: 'باريس', lat: 48.8566, lng: 2.3522, utcOffset: Duration(hours: 1)),
-    City(id: 'berlin', name: 'برلين', lat: 52.52, lng: 13.405, utcOffset: Duration(hours: 1)),
-    City(id: 'newyork', name: 'نيويورك', lat: 40.7128, lng: -74.006, utcOffset: Duration(hours: -5)),
-    City(id: 'toronto', name: 'تورونتو', lat: 43.6532, lng: -79.3832, utcOffset: Duration(hours: -5)),
+    City(id: 'tahta', name: 'طهطا', lat: 26.7695, lng: 31.4997, timeZone: 'Africa/Cairo'),
+    City(id: 'sohag', name: 'سوهاج', lat: 26.5591, lng: 31.6957, timeZone: 'Africa/Cairo'),
+    City(id: 'cairo', name: 'القاهرة', lat: 30.0444, lng: 31.2357, timeZone: 'Africa/Cairo'),
+    City(id: 'alex', name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, timeZone: 'Africa/Cairo'),
+    City(id: 'giza', name: 'الجيزة', lat: 30.0131, lng: 31.2089, timeZone: 'Africa/Cairo'),
+    City(id: 'mansoura', name: 'المنصورة', lat: 31.0409, lng: 31.3785, timeZone: 'Africa/Cairo'),
+    City(id: 'tanta', name: 'طنطا', lat: 30.7865, lng: 31.0004, timeZone: 'Africa/Cairo'),
+    City(id: 'zagazig', name: 'الزقازيق', lat: 30.5877, lng: 31.502, timeZone: 'Africa/Cairo'),
+    City(id: 'damietta', name: 'دمياط', lat: 31.4165, lng: 31.8133, timeZone: 'Africa/Cairo'),
+    City(id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lng: 32.3019, timeZone: 'Africa/Cairo'),
+    City(id: 'ismailia', name: 'الإسماعيلية', lat: 30.5965, lng: 32.2715, timeZone: 'Africa/Cairo'),
+    City(id: 'suez', name: 'السويس', lat: 29.9668, lng: 32.5498, timeZone: 'Africa/Cairo'),
+    City(id: 'benisuef', name: 'بني سويف', lat: 29.0661, lng: 31.0994, timeZone: 'Africa/Cairo'),
+    City(id: 'minya', name: 'المنيا', lat: 28.1099, lng: 30.7503, timeZone: 'Africa/Cairo'),
+    City(id: 'asyut', name: 'أسيوط', lat: 27.1809, lng: 31.1837, timeZone: 'Africa/Cairo'),
+    City(id: 'qena', name: 'قنا', lat: 26.1551, lng: 32.716, timeZone: 'Africa/Cairo'),
+    City(id: 'luxor', name: 'الأقصر', lat: 25.6872, lng: 32.6396, timeZone: 'Africa/Cairo'),
+    City(id: 'aswan', name: 'أسوان', lat: 24.0889, lng: 32.8998, timeZone: 'Africa/Cairo'),
+    City(id: 'hurghada', name: 'الغردقة', lat: 27.2579, lng: 33.8116, timeZone: 'Africa/Cairo'),
+    City(id: 'sharm', name: 'شرم الشيخ', lat: 27.9158, lng: 34.33, timeZone: 'Africa/Cairo'),
+    City(id: 'matrouh', name: 'مرسى مطروح', lat: 31.3543, lng: 27.2373, timeZone: 'Africa/Cairo'),
+    City(id: 'makkah', name: 'مكة المكرمة', lat: 21.3891, lng: 39.8579, timeZone: 'Asia/Riyadh'),
+    City(id: 'madinah', name: 'المدينة المنورة', lat: 24.5247, lng: 39.5692, timeZone: 'Asia/Riyadh'),
+    City(id: 'riyadh', name: 'الرياض', lat: 24.7136, lng: 46.6753, timeZone: 'Asia/Riyadh'),
+    City(id: 'jeddah', name: 'جدة', lat: 21.4858, lng: 39.1925, timeZone: 'Asia/Riyadh'),
+    City(id: 'dubai', name: 'دبي', lat: 25.2048, lng: 55.2708, timeZone: 'Asia/Dubai'),
+    City(id: 'doha', name: 'الدوحة', lat: 25.2854, lng: 51.531, timeZone: 'Asia/Qatar'),
+    City(id: 'kuwait', name: 'الكويت', lat: 29.3759, lng: 47.9774, timeZone: 'Asia/Kuwait'),
+    City(id: 'amman', name: 'عمّان', lat: 31.9539, lng: 35.9106, timeZone: 'Asia/Amman'),
+    City(id: 'beirut', name: 'بيروت', lat: 33.8938, lng: 35.5018, timeZone: 'Asia/Beirut'),
+    City(id: 'baghdad', name: 'بغداد', lat: 33.3152, lng: 44.3661, timeZone: 'Asia/Baghdad'),
+    City(id: 'khartoum', name: 'الخرطوم', lat: 15.5007, lng: 32.5599, timeZone: 'Africa/Khartoum'),
+    City(id: 'tunis', name: 'تونس', lat: 36.8065, lng: 10.1815, timeZone: 'Africa/Tunis'),
+    City(id: 'algiers', name: 'الجزائر', lat: 36.7538, lng: 3.0588, timeZone: 'Africa/Algiers'),
+    City(id: 'rabat', name: 'الرباط', lat: 34.0209, lng: -6.8416, timeZone: 'Africa/Casablanca'),
+    City(id: 'istanbul', name: 'إستانبول', lat: 41.0082, lng: 28.9784, timeZone: 'Europe/Istanbul'),
+    City(id: 'london', name: 'لندن', lat: 51.5074, lng: -0.1278, timeZone: 'Europe/London'),
+    City(id: 'paris', name: 'باريس', lat: 48.8566, lng: 2.3522, timeZone: 'Europe/Paris'),
+    City(id: 'berlin', name: 'برلين', lat: 52.52, lng: 13.405, timeZone: 'Europe/Berlin'),
+    City(id: 'newyork', name: 'نيويورك', lat: 40.7128, lng: -74.006, timeZone: 'America/New_York'),
+    City(id: 'toronto', name: 'تورونتو', lat: 43.6532, lng: -79.3832, timeZone: 'America/Toronto'),
   ];
 
   static City byId(String id) =>
       all.firstWhere((c) => c.id == id, orElse: () => all.first);
+
+  static List<City> search(String query) {
+    final q = query.trim();
+    if (q.isEmpty) return all;
+    return all.where((c) => c.name.contains(q)).toList();
+  }
 }
 
 class PrayerTimes {
@@ -217,8 +241,23 @@ class PrayerTimes {
     });
   }
 
-  /// وقت الصلاة بتوقيت المدينة (ساعة الحائط).
-  DateTime local(Prayer p, City city) => times[p]!.add(city.utcOffset);
+  /// وقت الصلاة بتوقيت المدينة (ساعة الحائط) مع مراعاة التوقيت الصيفي.
+  DateTime local(Prayer p, City city) => inCity(times[p]!, city);
+
+  /// تحويل لحظة UTC إلى ساعة الحائط في المدينة.
+  static DateTime inCity(DateTime instant, City city) {
+    _ensureTz();
+    final location = tz.getLocation(city.timeZone);
+    return tz.TZDateTime.from(instant, location);
+  }
+
+  static bool _tzReady = false;
+
+  static void _ensureTz() {
+    if (_tzReady) return;
+    tzdata.initializeTimeZones();
+    _tzReady = true;
+  }
 
   /// الصلاة القادمة بالنسبة للحظة [now]، مع اسم اليوم إن كانت غدًا.
   ({Prayer prayer, DateTime at}) nextPrayer(DateTime now, City city) {

@@ -22,6 +22,7 @@ class AppState extends ChangeNotifier {
       orElse: () => CalcMethod.egyptian,
     );
     _loadAdhkarProgress();
+    _loadAdhanAndWird();
   }
 
   static const _kTheme = 'theme_mode';
@@ -35,6 +36,15 @@ class AppState extends ChangeNotifier {
   static const _kMethod = 'prayer_method';
   static const _kAdhkar = 'adhkar_progress';
   static const _kAdhkarDay = 'adhkar_progress_day';
+  static const _kAdhanEnabled = 'adhan_enabled';
+  static const _kAdhanPrayers = 'adhan_prayers';
+  static const _kMuezzin = 'adhan_muezzin';
+  static const _kAdhanScheduled = 'adhan_scheduled_count';
+  static const _kWirdTarget = 'wird_target';
+  static const _kWirdAyahs = 'wird_today_ayahs';
+  static const _kWirdDay = 'wird_day';
+  static const _kWirdStreak = 'wird_streak';
+  static const _kWirdLastDay = 'wird_last_complete_day';
 
   final SharedPreferences _prefs;
 
@@ -186,5 +196,111 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     await _prefs.setString(_kAdhkar, jsonEncode(_adhkarCounts));
+  }
+
+  // ---------- الأذان ----------
+  bool _adhanEnabled = false;
+  Set<Prayer> _adhanPrayers = {
+    Prayer.fajr,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  };
+  String _muezzinId = 'adhan_1';
+  int _adhanScheduled = 0;
+
+  bool get adhanEnabled => _adhanEnabled;
+  Set<Prayer> get adhanPrayers => Set.unmodifiable(_adhanPrayers);
+  String get muezzinId => _muezzinId;
+  int get adhanScheduledCount => _adhanScheduled;
+
+  void _loadAdhanAndWird() {
+    _adhanEnabled = _prefs.getBool(_kAdhanEnabled) ?? false;
+    final list = _prefs.getStringList(_kAdhanPrayers);
+    if (list != null && list.isNotEmpty) {
+      _adhanPrayers = list
+          .map((e) => Prayer.values.firstWhere((p) => p.name == e,
+              orElse: () => Prayer.fajr))
+          .toSet();
+    }
+    _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_1';
+    _adhanScheduled = _prefs.getInt(_kAdhanScheduled) ?? 0;
+    _wirdTarget = _prefs.getInt(_kWirdTarget) ?? 20;
+    _wirdStreak = _prefs.getInt(_kWirdStreak) ?? 0;
+    final savedDay = _prefs.getString(_kWirdDay);
+    _todayWirdAyahs =
+        savedDay == _todayKey() ? (_prefs.getInt(_kWirdAyahs) ?? 0) : 0;
+  }
+
+  static String _todayKey() =>
+      DateTime.now().toIso8601String().substring(0, 10);
+
+  Future<void> setAdhanEnabled(bool value) async {
+    _adhanEnabled = value;
+    notifyListeners();
+    await _prefs.setBool(_kAdhanEnabled, value);
+  }
+
+  Future<void> setAdhanPrayer(Prayer prayer, bool enabled) async {
+    if (enabled) {
+      _adhanPrayers.add(prayer);
+    } else {
+      _adhanPrayers.remove(prayer);
+    }
+    notifyListeners();
+    await _prefs.setStringList(
+        _kAdhanPrayers, _adhanPrayers.map((p) => p.name).toList());
+  }
+
+  Future<void> setMuezzin(String id) async {
+    _muezzinId = id;
+    notifyListeners();
+    await _prefs.setString(_kMuezzin, id);
+  }
+
+  Future<void> setAdhanScheduledCount(int count) async {
+    _adhanScheduled = count;
+    notifyListeners();
+    await _prefs.setInt(_kAdhanScheduled, count);
+  }
+
+  // ---------- الورد اليومي ----------
+  int _wirdTarget = 20;
+  int _todayWirdAyahs = 0;
+  int _wirdStreak = 0;
+
+  int get wirdTarget => _wirdTarget;
+  int get todayWirdAyahs => _todayWirdAyahs;
+  int get wirdStreak => _wirdStreak;
+
+  Future<void> setWirdTarget(int target) async {
+    _wirdTarget = target < 1 ? 1 : target;
+    notifyListeners();
+    await _prefs.setInt(_kWirdTarget, _wirdTarget);
+  }
+
+  /// يضيف آيات مقروءة لورد اليوم ويحدّث سلسلة الأيام.
+  Future<void> addWirdAyahs(int ayahs) async {
+    if (ayahs <= 0) return;
+    final today = _todayKey();
+    if (_prefs.getString(_kWirdDay) != today) {
+      _todayWirdAyahs = 0;
+      await _prefs.setString(_kWirdDay, today);
+    }
+    final before = _todayWirdAyahs;
+    _todayWirdAyahs = before + ayahs;
+    await _prefs.setInt(_kWirdAyahs, _todayWirdAyahs);
+    if (before < _wirdTarget && _todayWirdAyahs >= _wirdTarget) {
+      final yesterday = DateTime.now()
+          .subtract(const Duration(days: 1))
+          .toIso8601String()
+          .substring(0, 10);
+      final last = _prefs.getString(_kWirdLastDay);
+      _wirdStreak = last == yesterday ? _wirdStreak + 1 : 1;
+      await _prefs.setInt(_kWirdStreak, _wirdStreak);
+      await _prefs.setString(_kWirdLastDay, today);
+    }
+    notifyListeners();
   }
 }
