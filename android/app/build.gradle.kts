@@ -22,6 +22,8 @@ android {
     // بدون ndkVersion: التطبيق مفيش فيه كود native، وسحب الـ NDK في الـ CI بيكسر البناء أحيانًا.
 
     compileOptions {
+        // مطلوب لـ flutter_local_notifications (إشعارات مجدولة بتواريخ/توقيتات).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -66,4 +68,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
