@@ -64,6 +64,7 @@ Future<void> main() async {
           prayers: state.adhanPrayers,
           muezzinId: state.muezzinId,
           prayerMuezzins: state.prayerMuezzins,
+          preAdhanMinutes: state.preAdhanMinutes,
           offsets: state.prayerOffsets,
         );
       }
@@ -84,6 +85,7 @@ Future<void> main() async {
         prayers: state.adhanPrayers,
         muezzinId: state.muezzinId,
         prayerMuezzins: state.prayerMuezzins,
+        preAdhanMinutes: state.preAdhanMinutes,
         offsets: state.prayerOffsets,
       );
     } catch (e) {
@@ -122,7 +124,9 @@ class SakinahApp extends StatelessWidget {
             theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
             darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
             // ثيم OLED أسود بالكامل — بيشتغل في الوضع الليلي بس.
-            themeMode: state.paletteId == 'oled' ? ThemeMode.dark : state.themeMode,
+            themeMode: state.paletteId == 'oled'
+                ? ThemeMode.dark
+                : state.themeMode,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('ar')],
             localizationsDelegates: const [

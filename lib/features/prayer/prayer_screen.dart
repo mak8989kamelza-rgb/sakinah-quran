@@ -134,6 +134,7 @@ class PrayerScreen extends StatelessWidget {
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
                             prayerMuezzins: state.prayerMuezzins,
+                            preAdhanMinutes: state.preAdhanMinutes,
                             offsets: state.prayerOffsets,
                           );
                         }
@@ -175,6 +176,7 @@ class PrayerScreen extends StatelessWidget {
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
                             prayerMuezzins: state.prayerMuezzins,
+                            preAdhanMinutes: state.preAdhanMinutes,
                             offsets: state.prayerOffsets,
                           );
                         }

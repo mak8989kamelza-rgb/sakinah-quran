@@ -58,6 +58,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       prayers: state.adhanPrayers,
       muezzinId: state.muezzinId,
       prayerMuezzins: state.prayerMuezzins,
+      preAdhanMinutes: state.preAdhanMinutes,
       offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);
@@ -132,10 +133,15 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.notifications_active_rounded,
-                      color: context.accent, size: 20),
-                  title: const Text('جرّب أذان بعد دقيقة',
-                      style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                  leading: Icon(
+                    Icons.notifications_active_rounded,
+                    color: context.accent,
+                    size: 20,
+                  ),
+                  title: const Text(
+                    'جرّب أذان بعد دقيقة',
+                    style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5),
+                  ),
                   subtitle: const Text(
                     'اقفل الشاشة أو اسحب التطبيق من الريكاسنت — لازم يرن',
                     style: TextStyle(fontSize: 11),
@@ -148,9 +154,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(exact
-                            ? 'تم — هيأذن بعد دقيقة بالظبط'
-                            : 'تم — بس بدون إذن المنبهات الدقيقة، ممكن يتأخر شوية'),
+                        content: Text(
+                          exact
+                              ? 'تم — هيأذن بعد دقيقة بالظبط'
+                              : 'تم — بس بدون إذن المنبهات الدقيقة، ممكن يتأخر شوية',
+                        ),
                       ),
                     );
                     await _refresh();
@@ -160,10 +168,15 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     (_status?.exact ?? true) == false ||
                     (_status?.battery ?? true) == false)
                   ListTile(
-                    leading:
-                        Icon(Icons.build_circle_rounded, color: context.accent, size: 20),
-                    title: const Text('إصلاح الأذونات الناقصة',
-                        style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                    leading: Icon(
+                      Icons.build_circle_rounded,
+                      color: context.accent,
+                      size: 20,
+                    ),
+                    title: const Text(
+                      'إصلاح الأذونات الناقصة',
+                      style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5),
+                    ),
                     onTap: () async {
                       await _requestAll();
                       await _refresh();
@@ -199,6 +212,52 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               ],
             ),
           ),
+          const SectionHeader('تنبيه قبل الأذان'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final m in const [0, 5, 10, 15, 20])
+                        ChoiceChip(
+                          label: Text(m == 0 ? 'مقفول' : 'قبلها $m د'),
+                          selected: state.preAdhanMinutes == m,
+                          showCheckmark: false,
+                          selectedColor: context.accent,
+                          labelStyle: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: state.preAdhanMinutes == m
+                                ? Colors.white
+                                : null,
+                          ),
+                          onSelected: (_) async {
+                            await state.setPreAdhanMinutes(m);
+                            if (!context.mounted) return;
+                            await _reschedule(state);
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'إشعار بصوت عادي (مش صوت الأذان) قبل الصلاة، عشان تلحق تستعد.',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 10.5,
+                      color: Theme.of(context).hintColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           const SectionHeader('صوت الأذان'),
           Card(
             child: ListTile(
@@ -281,10 +340,11 @@ class _StatusRow extends StatelessWidget {
         color: ok ? palette.accent : Colors.orangeAccent,
         size: 20,
       ),
-      title: Text(title, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
-      subtitle: ok
-          ? null
-          : Text(hint, style: const TextStyle(fontSize: 10.5)),
+      title: Text(
+        title,
+        style: const TextStyle(fontFamily: 'Cairo', fontSize: 13),
+      ),
+      subtitle: ok ? null : Text(hint, style: const TextStyle(fontSize: 10.5)),
     );
   }
 }

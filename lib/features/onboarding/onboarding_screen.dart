@@ -72,6 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       prayers: state.adhanPrayers,
       muezzinId: state.muezzinId,
       prayerMuezzins: state.prayerMuezzins,
+      preAdhanMinutes: state.preAdhanMinutes,
       offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);

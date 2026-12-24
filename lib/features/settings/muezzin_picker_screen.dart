@@ -56,6 +56,7 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
       prayers: state.adhanPrayers,
       muezzinId: state.muezzinId,
       prayerMuezzins: state.prayerMuezzins,
+      preAdhanMinutes: state.preAdhanMinutes,
       offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);
@@ -101,13 +102,23 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
             for (final m in Muezzin.all)
               ListTile(
                 dense: true,
-                title: Text(m.name, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                title: Text(
+                  m.name,
+                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5),
+                ),
                 subtitle: Text(
                   m.durationLabel,
-                  style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: Theme.of(context).hintColor,
+                  ),
                 ),
                 trailing: state.muezzinFor(prayer) == m.id
-                    ? Icon(Icons.check_circle_rounded, color: palette.accent, size: 18)
+                    ? Icon(
+                        Icons.check_circle_rounded,
+                        color: palette.accent,
+                        size: 18,
+                      )
                     : null,
                 onTap: () => Navigator.of(context).pop(m),
               ),
@@ -139,7 +150,8 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
             SoftCard(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               onTap: () => _choose(state, muezzin),
-              color: state.muezzinId == muezzin.id && state.prayerMuezzins.isEmpty
+              color:
+                  state.muezzinId == muezzin.id && state.prayerMuezzins.isEmpty
                   ? palette.accent.withValues(alpha: 0.12)
                   : null,
               child: Row(
@@ -203,11 +215,19 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  if (state.muezzinId == muezzin.id && state.prayerMuezzins.isEmpty)
-                    Icon(Icons.check_circle_rounded, color: palette.accent, size: 20)
+                  if (state.muezzinId == muezzin.id &&
+                      state.prayerMuezzins.isEmpty)
+                    Icon(
+                      Icons.check_circle_rounded,
+                      color: palette.accent,
+                      size: 20,
+                    )
                   else
-                    Icon(Icons.radio_button_unchecked,
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.5), size: 20),
+                    Icon(
+                      Icons.radio_button_unchecked,
+                      color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+                      size: 20,
+                    ),
                 ],
               ),
             ),
@@ -241,7 +261,10 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
                     dense: true,
                     title: Text(
                       prayer.label,
-                      style: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5),
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 13.5,
+                      ),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -255,8 +278,11 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.chevron_left_rounded,
-                            size: 18, color: Theme.of(context).hintColor),
+                        Icon(
+                          Icons.chevron_left_rounded,
+                          size: 18,
+                          color: Theme.of(context).hintColor,
+                        ),
                       ],
                     ),
                     onTap: () => _chooseForPrayer(state, prayer),

@@ -48,6 +48,7 @@ class AppState extends ChangeNotifier {
   static const _kAdhanPrayers = 'adhan_prayers';
   static const _kMuezzin = 'adhan_muezzin';
   static const _kPrayerMuezzins = 'adhan_prayer_muezzins';
+  static const _kPreAdhan = 'adhan_pre_minutes';
   static const _kAdhanScheduled = 'adhan_scheduled_count';
   static const _kWirdTarget = 'wird_target';
   static const _kWirdAyahs = 'wird_today_ayahs';
@@ -328,6 +329,16 @@ class AppState extends ChangeNotifier {
   Set<Prayer> get adhanPrayers => Set.unmodifiable(_adhanPrayers);
   String get muezzinId => _muezzinId;
 
+  /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
+  int _preAdhanMinutes = 0;
+  int get preAdhanMinutes => _preAdhanMinutes;
+
+  Future<void> setPreAdhanMinutes(int minutes) async {
+    _preAdhanMinutes = minutes < 0 ? 0 : minutes;
+    notifyListeners();
+    await _prefs.setInt(_kPreAdhan, _preAdhanMinutes);
+  }
+
   /// مؤذن كل صلاة على حدة (لو مفيش، بيستخدم المؤذن العام).
   Map<Prayer, String> _prayerMuezzins = const {};
   Map<Prayer, String> get prayerMuezzins => _prayerMuezzins;
@@ -360,6 +371,7 @@ class AppState extends ChangeNotifier {
           .toSet();
     }
     _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_2';
+    _preAdhanMinutes = _prefs.getInt(_kPreAdhan) ?? 0;
     final prayerMuezzins = _prefs.getString(_kPrayerMuezzins);
     if (prayerMuezzins != null) {
       try {

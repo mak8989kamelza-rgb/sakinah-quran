@@ -159,6 +159,22 @@ class PrayerNotifications {
     );
   }
 
+  /// إشعار التذكير قبل الأذان — صوت إشعار عادي، مش صوت الأذان.
+  static const _reminderChannelId = 'adhan_reminder_v1';
+
+  static NotificationDetails get _reminderDetails => const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _reminderChannelId,
+          'تذكير قبل الأذان',
+          channelDescription: 'تنبيه قبل وقت الصلاة بدقايق',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+          color: Color(0xFF0B3B2E),
+        ),
+      );
+
   static NotificationDetails _details(Muezzin muezzin) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -249,6 +265,7 @@ class PrayerNotifications {
     required String muezzinId,
     Map<Prayer, String> prayerMuezzins = const {},
     Map<Prayer, int> offsets = const {},
+    int preAdhanMinutes = 0,
     int days = 10,
   }) async {
     await init();
