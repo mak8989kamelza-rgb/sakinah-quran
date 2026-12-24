@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -183,6 +184,67 @@ class PrayerNotifications {
         fullScreenIntent: false,
       ),
     );
+  }
+
+  /// حالة النظام على الجهاز: إشعارات مفعّلة؟ منبهات دقيقة؟ التطبيق خارج توفير البطارية؟
+  static Future<({bool notifications, bool exact, bool battery})> systemStatus() async {
+    await init();
+    final android = _android;
+    var notifications = true;
+    var exact = true;
+    if (android != null) {
+      try {
+        notifications = await android.areNotificationsEnabled() ?? true;
+      } catch (_) {
+        notifications = true;
+      }
+      try {
+        exact = await android.canScheduleExactNotifications() ?? true;
+      } catch (_) {
+        exact = true;
+      }
+      exactAllowed = exact;
+    }
+    var battery = true;
+    try {
+      battery = await Permission.ignoreBatteryOptimizations.status.isGranted;
+    } catch (_) {
+      battery = true;
+    }
+    return (notifications: notifications, exact: exact, battery: battery);
+  }
+
+  /// يجدول أذان تجريبي بعد [after] — للتأكد إنه بيرن والتطبيق مقفول.
+  static Future<bool> scheduleTest({
+    required String muezzinId,
+    required String prayerLabel,
+    Duration after = const Duration(minutes: 1),
+  }) async {
+    await init();
+    final android = _android;
+    if (android != null) {
+      final canExact = await android.canScheduleExactNotifications() ?? false;
+      exactAllowed = canExact;
+      if (!canExact) {
+        try {
+          exactAllowed = await android.requestExactAlarmsPermission() ?? false;
+        } catch (_) {}
+      }
+    }
+    final muezzin = Muezzin.byId(muezzinId);
+    final when = tz.TZDateTime.now(tz.local).add(after);
+    await _plugin.zonedSchedule(
+      id: 8888,
+      title: 'أذان تجريبي — $prayerLabel',
+      body: 'الله أكبر، الله أكبر',
+      scheduledDate: when,
+      notificationDetails: _details(muezzin),
+      androidScheduleMode: exactAllowed
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: 'prayer:test',
+    );
+    return exactAllowed;
   }
 
   /// يجدول أذان الأيام القادمة لكل الصلوات المفعّلة.

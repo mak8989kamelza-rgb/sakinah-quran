@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/app_state.dart';
 import '../../core/theme.dart';
@@ -19,6 +21,7 @@ class AdhanSettingsScreen extends StatefulWidget {
 class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   int _pending = 0;
   bool _loading = true;
+  ({bool notifications, bool exact, bool battery})? _status;
 
   @override
   void initState() {
@@ -28,11 +31,23 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
 
   Future<void> _refresh() async {
     final count = await PrayerNotifications.pendingCount();
+    final status = await PrayerNotifications.systemStatus();
     if (!mounted) return;
     setState(() {
       _pending = count;
+      _status = status;
       _loading = false;
     });
+  }
+
+  /// يطلب كل الأذونات اللي الأذان محتاجها.
+  Future<void> _requestAll() async {
+    try {
+      await PrayerNotifications.requestPermissions();
+      await Permission.ignoreBatteryOptimizations.request();
+    } catch (e) {
+      debugPrint('permission request failed: $e');
+    }
   }
 
   Future<void> _reschedule(AppState state) async {
@@ -94,6 +109,67 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 if (!context.mounted) return;
                 await _reschedule(state);
               },
+            ),
+          ),
+          const SectionHeader('حالة النظام'),
+          Card(
+            child: Column(
+              children: [
+                _StatusRow(
+                  ok: _status?.notifications ?? true,
+                  title: 'إذن الإشعارات',
+                  hint: 'من غيره الأذان مش هيظهر خالص',
+                ),
+                _StatusRow(
+                  ok: _status?.exact ?? true,
+                  title: 'منبهات دقيقة (Exact alarms)',
+                  hint: 'من غيرها الأذان ممكن يتأخر دقايق',
+                ),
+                _StatusRow(
+                  ok: _status?.battery ?? true,
+                  title: 'خارج توفير البطارية',
+                  hint: 'توفير البطارية بيأخر التنبيهات',
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.notifications_active_rounded,
+                      color: context.accent, size: 20),
+                  title: const Text('جرّب أذان بعد دقيقة',
+                      style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                  subtitle: const Text(
+                    'اقفل الشاشة أو اسحب التطبيق من الريكاسنت — لازم يرن',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  onTap: () async {
+                    final exact = await PrayerNotifications.scheduleTest(
+                      muezzinId: state.muezzinId,
+                      prayerLabel: state.city.name,
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(exact
+                            ? 'تم — هيأذن بعد دقيقة بالظبط'
+                            : 'تم — بس بدون إذن المنبهات الدقيقة، ممكن يتأخر شوية'),
+                      ),
+                    );
+                    await _refresh();
+                  },
+                ),
+                if ((_status?.notifications ?? true) == false ||
+                    (_status?.exact ?? true) == false ||
+                    (_status?.battery ?? true) == false)
+                  ListTile(
+                    leading:
+                        Icon(Icons.build_circle_rounded, color: context.accent, size: 20),
+                    title: const Text('إصلاح الأذونات الناقصة',
+                        style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                    onTap: () async {
+                      await _requestAll();
+                      await _refresh();
+                    },
+                  ),
+              ],
             ),
           ),
           const SectionHeader('الصلوات المفعّلة'),
@@ -184,6 +260,31 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({required this.ok, required this.title, required this.hint});
+
+  final bool ok;
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return ListTile(
+      dense: true,
+      leading: Icon(
+        ok ? Icons.check_circle_rounded : Icons.error_rounded,
+        color: ok ? palette.accent : Colors.orangeAccent,
+        size: 20,
+      ),
+      title: Text(title, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+      subtitle: ok
+          ? null
+          : Text(hint, style: const TextStyle(fontSize: 10.5)),
     );
   }
 }
