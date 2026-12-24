@@ -63,27 +63,41 @@ class City {
 
 class Cities {
   static const all = <City>[
-    City(id: 'tahta', name: 'طهطا', lat: 26.7695, lng: 31.4997, timeZone: 'Africa/Cairo'),
+    // محافظات مصر — سوهاج هي الافتراضي
     City(id: 'sohag', name: 'سوهاج', lat: 26.5591, lng: 31.6957, timeZone: 'Africa/Cairo'),
     City(id: 'cairo', name: 'القاهرة', lat: 30.0444, lng: 31.2357, timeZone: 'Africa/Cairo'),
-    City(id: 'alex', name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, timeZone: 'Africa/Cairo'),
     City(id: 'giza', name: 'الجيزة', lat: 30.0131, lng: 31.2089, timeZone: 'Africa/Cairo'),
-    City(id: 'mansoura', name: 'المنصورة', lat: 31.0409, lng: 31.3785, timeZone: 'Africa/Cairo'),
-    City(id: 'tanta', name: 'طنطا', lat: 30.7865, lng: 31.0004, timeZone: 'Africa/Cairo'),
-    City(id: 'zagazig', name: 'الزقازيق', lat: 30.5877, lng: 31.502, timeZone: 'Africa/Cairo'),
+    City(id: 'alex', name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, timeZone: 'Africa/Cairo'),
+    City(id: 'qalyubia', name: 'القليوبية · بنها', lat: 30.4667, lng: 31.1833, timeZone: 'Africa/Cairo'),
+    City(id: 'sharqia', name: 'الشرقية · الزقازيق', lat: 30.5877, lng: 31.502, timeZone: 'Africa/Cairo'),
+    City(id: 'dakahlia', name: 'الدقهلية · المنصورة', lat: 31.0409, lng: 31.3785, timeZone: 'Africa/Cairo'),
+    City(id: 'gharbia', name: 'الغربية · طنطا', lat: 30.7865, lng: 31.0004, timeZone: 'Africa/Cairo'),
+    City(id: 'menoufia', name: 'المنوفية · شبين الكوم', lat: 30.5503, lng: 31.009, timeZone: 'Africa/Cairo'),
+    City(id: 'kafrelsheikh', name: 'كفر الشيخ', lat: 31.1107, lng: 30.9388, timeZone: 'Africa/Cairo'),
+    City(id: 'beheira', name: 'البحيرة · دمنهور', lat: 31.0341, lng: 30.4682, timeZone: 'Africa/Cairo'),
     City(id: 'damietta', name: 'دمياط', lat: 31.4165, lng: 31.8133, timeZone: 'Africa/Cairo'),
     City(id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lng: 32.3019, timeZone: 'Africa/Cairo'),
     City(id: 'ismailia', name: 'الإسماعيلية', lat: 30.5965, lng: 32.2715, timeZone: 'Africa/Cairo'),
     City(id: 'suez', name: 'السويس', lat: 29.9668, lng: 32.5498, timeZone: 'Africa/Cairo'),
+    City(id: 'northsinai', name: 'شمال سيناء · العريش', lat: 31.1316, lng: 33.7984, timeZone: 'Africa/Cairo'),
+    City(id: 'southsinai', name: 'جنوب سيناء · الطور', lat: 28.241, lng: 33.6222, timeZone: 'Africa/Cairo'),
     City(id: 'benisuef', name: 'بني سويف', lat: 29.0661, lng: 31.0994, timeZone: 'Africa/Cairo'),
+    City(id: 'fayoum', name: 'الفيوم', lat: 29.3084, lng: 30.8428, timeZone: 'Africa/Cairo'),
     City(id: 'minya', name: 'المنيا', lat: 28.1099, lng: 30.7503, timeZone: 'Africa/Cairo'),
     City(id: 'asyut', name: 'أسيوط', lat: 27.1809, lng: 31.1837, timeZone: 'Africa/Cairo'),
     City(id: 'qena', name: 'قنا', lat: 26.1551, lng: 32.716, timeZone: 'Africa/Cairo'),
     City(id: 'luxor', name: 'الأقصر', lat: 25.6872, lng: 32.6396, timeZone: 'Africa/Cairo'),
     City(id: 'aswan', name: 'أسوان', lat: 24.0889, lng: 32.8998, timeZone: 'Africa/Cairo'),
-    City(id: 'hurghada', name: 'الغردقة', lat: 27.2579, lng: 33.8116, timeZone: 'Africa/Cairo'),
+    City(id: 'redsea', name: 'البحر الأحمر · الغردقة', lat: 27.2579, lng: 33.8116, timeZone: 'Africa/Cairo'),
+    City(id: 'newvalley', name: 'الوادي الجديد · الخارجة', lat: 25.4514, lng: 30.5464, timeZone: 'Africa/Cairo'),
+    City(id: 'matrouh', name: 'مطروح · مرسى مطروح', lat: 31.3543, lng: 27.2373, timeZone: 'Africa/Cairo'),
+    // مدن كبيرة
     City(id: 'sharm', name: 'شرم الشيخ', lat: 27.9158, lng: 34.33, timeZone: 'Africa/Cairo'),
-    City(id: 'matrouh', name: 'مرسى مطروح', lat: 31.3543, lng: 27.2373, timeZone: 'Africa/Cairo'),
+    City(id: 'october', name: '٦ أكتوبر', lat: 29.9285, lng: 30.9188, timeZone: 'Africa/Cairo'),
+    City(id: 'sheikhzayed', name: 'الشيخ زايد', lat: 30.0125, lng: 30.9737, timeZone: 'Africa/Cairo'),
+    City(id: 'mahalla', name: 'المحلة الكبرى', lat: 30.9706, lng: 31.1667, timeZone: 'Africa/Cairo'),
+    City(id: '10thramadan', name: 'العاشر من رمضان', lat: 30.296, lng: 31.746, timeZone: 'Africa/Cairo'),
+    City(id: 'newcairo', name: 'القاهرة الجديدة', lat: 30.0086, lng: 31.4913, timeZone: 'Africa/Cairo'),
     City(id: 'makkah', name: 'مكة المكرمة', lat: 21.3891, lng: 39.8579, timeZone: 'Asia/Riyadh'),
     City(id: 'madinah', name: 'المدينة المنورة', lat: 24.5247, lng: 39.5692, timeZone: 'Asia/Riyadh'),
     City(id: 'riyadh', name: 'الرياض', lat: 24.7136, lng: 46.6753, timeZone: 'Asia/Riyadh'),
@@ -109,11 +123,25 @@ class Cities {
   static City byId(String id) =>
       all.firstWhere((c) => c.id == id, orElse: () => all.first);
 
-  static List<City> search(String query) {
-    final q = query.trim();
-    if (q.isEmpty) return all;
-    return all.where((c) => c.name.contains(q)).toList();
+  static String _normalize(String input) {
+    var t = input.trim();
+    t = t.replaceAll(RegExp('[\u064B-\u0652\u0670]'), '');
+    t = t.replaceAll('أ', 'ا').replaceAll('إ', 'ا').replaceAll('آ', 'ا');
+    t = t.replaceAll('ى', 'ي').replaceAll('ة', 'ه');
+    t = t.replaceAll('ـ', '');
+    return t;
   }
+
+  static List<City> search(String query) {
+    final q = _normalize(query);
+    if (q.isEmpty) return all;
+    return all
+        .where((c) => _normalize(c.name).contains(q))
+        .toList();
+  }
+
+  /// المدينة الافتراضية أول ما التطبيق يفتح.
+  static const defaultCityId = 'sohag';
 }
 
 class PrayerTimes {

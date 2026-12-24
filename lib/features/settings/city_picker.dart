@@ -85,8 +85,8 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                       size: 20,
                     ),
                     title: Text(city.name),
-                    trailing: city.id == 'tahta' || city.id == 'sohag'
-                        ? const Text('الأقرب لك', style: TextStyle(fontSize: 10, color: AppColors.gold))
+                    trailing: city.id == Cities.defaultCityId
+                        ? const Text('الافتراضي', style: TextStyle(fontSize: 10, color: AppColors.gold))
                         : null,
                     onTap: () async {
                       await state.setCity(city.id);

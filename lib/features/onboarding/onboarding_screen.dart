@@ -151,9 +151,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   size: 20,
                 ),
                 title: Text(city.name),
-                subtitle: (city.id == 'tahta' || city.id == 'sohag')
+                subtitle: (city.id == Cities.defaultCityId)
                     ? const Text(
-                        'الأقرب لك',
+                        'الافتراضي',
                         style: TextStyle(fontSize: 10.5, color: AppColors.gold),
                       )
                     : null,

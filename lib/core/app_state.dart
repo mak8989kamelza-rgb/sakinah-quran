@@ -17,7 +17,7 @@ class AppState extends ChangeNotifier {
     _tasbihCount = _prefs.getInt(_kTasbihCount) ?? 0;
     _tasbihTarget = _prefs.getInt(_kTasbihTarget) ?? 33;
     _tasbihDhikr = _prefs.getString(_kTasbihDhikr) ?? 'سبحان الله';
-    _cityId = _prefs.getString(_kCity) ?? 'tahta';
+    _cityId = _prefs.getString(_kCity) ?? Cities.defaultCityId;
     _cityChosen = _prefs.getBool(_kCityChosen) ?? false;
     _onboarded = _prefs.getBool(_kOnboarded) ?? false;
     _paletteId = _prefs.getString(_kPalette) ?? 'emerald';
