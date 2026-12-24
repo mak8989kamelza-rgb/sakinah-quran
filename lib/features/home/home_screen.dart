@@ -170,9 +170,75 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
               ),
             ),
+            const SizedBox(height: 22),
+            _Signature(),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Signature extends StatelessWidget {
+  const _Signature();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final gold = context.isDark ? palette.accent : context.accent;
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 34,
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [gold.withValues(alpha: 0), gold.withValues(alpha: 0.7)],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              child: Icon(Icons.diamond_rounded, size: 8, color: gold),
+            ),
+            Container(
+              width: 34,
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [gold.withValues(alpha: 0.7), gold.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'محمد أحمد كامل',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Amiri',
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            color: gold,
+            height: 1.3,
+          ),
+        ),
+        const SizedBox(height: 1),
+        Text(
+          'تطوير',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 9.5,
+            letterSpacing: 3,
+            color: Theme.of(context).hintColor,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -193,17 +259,24 @@ class _TopBar extends StatelessWidget {
             children: [
               const SakinahWordmark(size: 33),
               const SizedBox(height: 3),
-              Row(
-                children: [
-                  Text(
-                    HijriDate.fromGregorian(now).format(),
-                    style: const TextStyle(
-                      fontFamily: 'Cairo',
-                        fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+              Text(
+                '${arabicWeekday(now)} ${toArabicDigits(now.day)} '
+                '${arabicMonth(now.month)} ${toArabicDigits(now.year)}',
+                style: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                HijriDate.fromGregorian(now).format(),
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).hintColor,
+                ),
               ),
             ],
           ),
@@ -249,6 +322,7 @@ class _PrayerHero extends StatelessWidget {
     final ss = (diff.inSeconds % 60).toString().padLeft(2, '0');
 
     return BrandCard(
+      imageAsset: 'assets/images/haram.webp',
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -581,3 +655,30 @@ String ayahForDisplay(String raw) => raw
     .replaceAll('\u08F0 \u0627', '\u08F0\u0627')
     .replaceAll('\u08F1 \u0627', '\u08F1\u0627')
     .replaceAll('\u08F2 \u0627', '\u08F2\u0627');
+
+/// اسم اليوم بالعربي.
+String arabicWeekday(DateTime d) => const [
+      'الاثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+      'الأحد',
+    ][(d.weekday - 1).clamp(0, 6)];
+
+/// اسم الشهر الميلادي بالعربي.
+String arabicMonth(int m) => const [
+      'يناير',
+      'فبراير',
+      'مارس',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
+      'سبتمبر',
+      'أكتوبر',
+      'نوفمبر',
+      'ديسمبر',
+    ][(m - 1).clamp(0, 11)];

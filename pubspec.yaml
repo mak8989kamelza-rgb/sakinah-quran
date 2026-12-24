@@ -38,6 +38,7 @@ flutter:
     - assets/data/asma.json
     - assets/audio/
     - assets/tafsir/
+    - assets/images/
   fonts:
     - family: Cairo
       fonts:

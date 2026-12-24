@@ -100,24 +100,68 @@ class BrandCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.radius = 26,
+    this.imageAsset,
   });
 
   final Widget child;
   final EdgeInsets padding;
   final double radius;
 
+  /// صورة خلفية اختيارية (بيتعمل فوقها تدرج غامق عشان النص يفضل مقروء).
+  final String? imageAsset;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final hasImage = imageAsset != null;
+
+    Widget content = child;
+    if (hasImage) {
+      content = Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    palette.deep.withValues(alpha: 0.20),
+                    palette.deep.withValues(alpha: 0.62),
+                    palette.deep.withValues(alpha: 0.93),
+                  ],
+                  stops: const [0, 0.5, 1],
+                ),
+              ),
+            ),
+          ),
+          Padding(padding: padding, child: child),
+        ],
+      );
+    }
+
     return Container(
-      padding: padding,
+      padding: hasImage ? EdgeInsets.zero : padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [palette.primary, palette.deep],
-        ),
+        gradient: hasImage
+            ? null
+            : LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [palette.primary, palette.deep],
+              ),
+        image: hasImage
+            ? DecorationImage(
+                image: AssetImage(imageAsset!),
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                colorFilter: ColorFilter.mode(
+                  palette.deep.withValues(alpha: 0.16),
+                  BlendMode.darken,
+                ),
+              )
+            : null,
         boxShadow: [
           BoxShadow(
             color: palette.deep.withValues(alpha: 0.28),
@@ -126,7 +170,10 @@ class BrandCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: content,
+      ),
     );
   }
 }
