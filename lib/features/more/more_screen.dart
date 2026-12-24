@@ -21,6 +21,7 @@ import '../qada/qada_screen.dart';
 import '../travel/travel_screen.dart';
 import '../jumuah/jumuah_screen.dart';
 import '../family/family_tasbih_screen.dart';
+import '../mawaqif/mawaqif_screen.dart';
 import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
 
@@ -43,6 +44,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'أذكار المواقف',
+        subtitle: 'ذكر كل موقف في وقته · بمصادره',
+        icon: Icons.place_rounded,
+        screen: const MawaqifScreen(),
       ),
       (
         title: 'سبحة العائلة',

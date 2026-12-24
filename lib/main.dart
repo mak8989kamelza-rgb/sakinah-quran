@@ -17,6 +17,7 @@ import 'features/qada/qada_screen.dart';
 import 'features/travel/travel_screen.dart';
 import 'features/jumuah/jumuah_screen.dart';
 import 'features/family/family_tasbih_screen.dart';
+import 'features/mawaqif/mawaqif_screen.dart';
 import 'features/wird/wird_report_screen.dart';
 import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
@@ -182,6 +183,7 @@ class SakinahApp extends StatelessWidget {
               '/travel': (_) => const TravelScreen(),
               '/jumuah': (_) => const JumuahScreen(),
               '/family': (_) => const FamilyTasbihScreen(),
+              '/mawaqif': (_) => const MawaqifScreen(),
               '/wird-report': (_) => const WirdReportScreen(),
               '/muezzin': (_) => const MuezzinPickerScreen(),
               '/reciters': (_) => const ReciterPickerScreen(),
