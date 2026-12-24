@@ -19,17 +19,19 @@ IconData adhkarIcon(String key) => switch (key) {
     };
 
 class AdhkarScreen extends StatelessWidget {
-  const AdhkarScreen({super.key});
+  const AdhkarScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final categories = scope.adhkar.categories;
     return Scaffold(
-      appBar: AppBar(title: const Text('الأذكار')),
+      appBar: embedded ? null : AppBar(title: const Text('الأذكار')),
       body: AppBackground(
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+          padding: EdgeInsets.fromLTRB(12, embedded ? 60 : 12, 12, 24),
           itemCount: categories.length + 1,
           itemBuilder: (context, index) {
             if (index == categories.length) {

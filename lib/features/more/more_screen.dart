@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme.dart';
+import '../../widgets/common.dart';
+import '../asma/asma_screen.dart';
+import '../onboarding/onboarding_screen.dart';
+import '../prayer/prayer_screen.dart';
+import '../quran/favorites_screen.dart';
+import '../settings/adhan_settings_screen.dart';
+import '../settings/settings_screen.dart';
+import '../shell/app_shell.dart';
+import '../tasbih/tasbih_screen.dart';
+import '../wird/wird_screen.dart';
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final state = scope.state;
+    final items = <({String title, String subtitle, IconData icon, Widget screen})>[
+      (
+        title: 'الأذان والتنبيهات',
+        subtitle: state.adhanEnabled ? 'مفعّل' : 'مقفول',
+        icon: Icons.notifications_active_rounded,
+        screen: const AdhanSettingsScreen(),
+      ),
+      (
+        title: 'مواقيت الصلاة',
+        subtitle: state.city.name,
+        icon: Icons.access_time_rounded,
+        screen: const PrayerScreen(),
+      ),
+      (
+        title: 'الورد اليومي',
+        subtitle: '${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
+        icon: Icons.track_changes_rounded,
+        screen: const WirdScreen(),
+      ),
+      (
+        title: 'أسماء الله الحسنى',
+        subtitle: '٩٩ اسمًا',
+        icon: Icons.brightness_7_rounded,
+        screen: const AsmaScreen(),
+      ),
+      (
+        title: 'المفضلة',
+        subtitle: '${toArabicDigits(state.favorites.length)} آية',
+        icon: Icons.bookmark_rounded,
+        screen: const FavoritesScreen(),
+      ),
+      (
+        title: 'السبحة',
+        subtitle: '${toArabicDigits(state.tasbihCount)} تسبيحة',
+        icon: Icons.radio_button_checked_rounded,
+        screen: const TasbihScreen(),
+      ),
+      (
+        title: 'الإعدادات',
+        subtitle: 'الثيم والخطوط',
+        icon: Icons.settings_rounded,
+        screen: const SettingsScreen(),
+      ),
+    ];
+
+    return ShellBackground(
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
+          children: [
+            Row(
+              children: [
+                Text('المزيد', style: Theme.of(context).textTheme.titleLarge),
+                const Spacer(),
+                Pill(label: 'الإصدار ١.٠.٠', icon: Icons.verified_rounded),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: context.accent.withValues(alpha: 0.16),
+                      ),
+                      child: Icon(Icons.dark_mode_rounded, color: context.accent),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('ثيم التطبيق',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                          Text(
+                            '${context.palette.name} • ${state.themeMode == ThemeMode.dark ? 'ليلي' : state.themeMode == ThemeMode.light ? 'نهاري' : 'حسب النظام'}',
+                            style: TextStyle(
+                                fontSize: 11, color: Theme.of(context).hintColor),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ThemePickerScreen()),
+                      ),
+                      child: const Text('تغيير'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              child: Column(
+                children: [
+                  for (final item in items)
+                    ListTile(
+                      leading: Icon(item.icon, color: context.accent, size: 22),
+                      title: Text(item.title, style: const TextStyle(fontSize: 13.5)),
+                      subtitle: Text(item.subtitle,
+                          style: TextStyle(
+                              fontSize: 11, color: Theme.of(context).hintColor)),
+                      trailing: Icon(Icons.arrow_back_ios_new_rounded,
+                          size: 13, color: Theme.of(context).hintColor),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => item.screen),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+              ),
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: const Text('إعادة معالج التهيئة (المدينة والأذان)',
+                  style: TextStyle(fontSize: 12)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// اختيار الثيم: ٥ لوحات ألوان + نهاري/ليلي/حسب النظام.
+class ThemePickerScreen extends StatelessWidget {
+  const ThemePickerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context).state;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الثيمات')),
+      body: ShellBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+          children: [
+            Text('الوضع', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.light, label: Text('نهاري'), icon: Icon(Icons.light_mode_rounded)),
+                ButtonSegment(value: ThemeMode.dark, label: Text('ليلي'), icon: Icon(Icons.dark_mode_rounded)),
+                ButtonSegment(value: ThemeMode.system, label: Text('النظام'), icon: Icon(Icons.brightness_auto_rounded)),
+              ],
+              selected: {state.themeMode},
+              onSelectionChanged: (set) => state.setThemeMode(set.first),
+            ),
+            const SizedBox(height: 20),
+            Text('لوحة الألوان', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            for (final palette in AppPalettes.all) ...[
+              _PaletteCard(
+                palette: palette,
+                selected: palette.id == state.paletteId,
+                onTap: () => state.setPaletteId(palette.id),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaletteCard extends StatelessWidget {
+  const _PaletteCard({
+    required this.palette,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? palette.accent : Theme.of(context).dividerColor,
+            width: selected ? 2 : 1,
+          ),
+          color: Theme.of(context).cardTheme.color,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [palette.primary, palette.deep],
+                ),
+              ),
+              child: Center(
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: palette.accent,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                palette.name,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              ),
+            ),
+            if (selected)
+              Icon(Icons.check_circle_rounded, color: palette.accent)
+            else
+              const Icon(Icons.circle_outlined, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+}

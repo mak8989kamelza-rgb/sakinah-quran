@@ -9,7 +9,9 @@ import '../../widgets/common.dart';
 
 /// اتجاه القبلة: يحسب زاوية الكعبة من إحداثيات المدينة ويستخدم بوصلة الجهاز.
 class QiblaScreen extends StatefulWidget {
-  const QiblaScreen({super.key});
+  const QiblaScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<QiblaScreen> createState() => _QiblaScreenState();
@@ -38,7 +40,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final bearing = _bearingFor(city);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('اتجاه القبلة')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('اتجاه القبلة')),
       body: AppBackground(
         child: StreamBuilder<CompassEvent>(
           stream: FlutterCompass.events,
@@ -49,7 +51,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
             return Column(
               children: [
-                const SizedBox(height: 12),
+                SizedBox(height: widget.embedded ? 60 : 12),
                 Text(
                   'من ${city.name} إلى الكعبة',
                   style: const TextStyle(fontSize: 13, color: Colors.grey),

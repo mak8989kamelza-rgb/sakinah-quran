@@ -10,12 +10,14 @@ import 'data/models.dart';
 import 'data/quran_repository.dart';
 import 'features/adhkar/adhkar_screen.dart';
 import 'features/asma/asma_screen.dart';
-import 'features/home/home_screen.dart';
+import 'features/shell/app_shell.dart';
 import 'features/prayer/prayer_screen.dart';
 import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
 import 'features/quran/surah_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/home/home_screen.dart';
+import 'features/more/more_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
@@ -76,10 +78,10 @@ class SakinahApp extends StatelessWidget {
         animation: state,
         builder: (context, _) {
           return MaterialApp(
-            title: 'سكينة القرآن',
+            title: 'سكينة',
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
+            darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
             themeMode: state.themeMode,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('ar')],
@@ -92,7 +94,7 @@ class SakinahApp extends StatelessWidget {
               textDirection: TextDirection.rtl,
               child: child ?? const SizedBox.shrink(),
             ),
-            home: const HomeScreen(),
+            home: const AppShell(),
             routes: {
               '/quran': (_) => const QuranScreen(),
               '/adhkar': (_) => const AdhkarScreen(),
@@ -102,6 +104,8 @@ class SakinahApp extends StatelessWidget {
               '/favorites': (_) => const FavoritesScreen(),
               '/settings': (_) => const SettingsScreen(),
               '/onboarding': (_) => const OnboardingScreen(),
+              '/more': (_) => const MoreScreen(),
+              '/themes': (_) => const ThemePickerScreen(),
               '/qibla': (_) => const QiblaScreen(),
               '/wird': (_) => const WirdScreen(),
               '/adhan': (_) => const AdhanSettingsScreen(),

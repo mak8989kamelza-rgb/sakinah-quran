@@ -98,6 +98,18 @@ class QuranRepository {
     return total;
   }
 
+  /// يحوّل رقم آية تراكمي إلى (سورة، آية).
+  ({int surah, int ayah}) positionForIndex(int index) {
+    var remaining = index;
+    for (final s in _data!.surahs) {
+      if (remaining < s.ayahCount) {
+        return (surah: s.number, ayah: remaining + 1);
+      }
+      remaining -= s.ayahCount;
+    }
+    return (surah: 114, ayah: 6);
+  }
+
   /// بحث في كل آيات القرآن. يعيد أول [limit] نتيجة.
   List<SearchHit> search(String query, {int limit = 100}) {
     final q = normalizeArabic(query);

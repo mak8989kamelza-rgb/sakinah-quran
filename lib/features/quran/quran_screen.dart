@@ -6,7 +6,9 @@ import '../../widgets/common.dart';
 import 'surah_screen.dart';
 
 class QuranScreen extends StatefulWidget {
-  const QuranScreen({super.key});
+  const QuranScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -36,12 +38,12 @@ class _QuranScreenState extends State<QuranScreen> {
     final scope = AppScope.of(context);
     final surahs = scope.quran.data!.surahs;
     return Scaffold(
-      appBar: AppBar(title: const Text('المصحف')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('المصحف')),
       body: AppBackground(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, widget.embedded ? 60 : 12, 16, 8),
               child: TextField(
                 controller: _controller,
                 onChanged: _onQuery,

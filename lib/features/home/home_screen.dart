@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -7,15 +9,14 @@ import '../../widgets/common.dart';
 import '../adhkar/adhkar_screen.dart';
 import '../asma/asma_screen.dart';
 import '../prayer/prayer_screen.dart';
-import '../quran/favorites_screen.dart';
+import '../more/more_screen.dart';
 import '../qibla/qibla_screen.dart';
-import '../onboarding/onboarding_screen.dart';
-import '../settings/city_picker.dart';
+import '../quran/favorites_screen.dart';
 import '../quran/quran_screen.dart';
-import '../wird/wird_screen.dart';
 import '../quran/surah_screen.dart';
-import '../settings/settings_screen.dart';
+import '../shell/app_shell.dart';
 import '../tasbih/tasbih_screen.dart';
+import '../wird/wird_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,271 +26,283 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  Timer? _ticker;
+  DateTime _now = DateTime.now();
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskCity());
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _now = DateTime.now());
+    });
   }
 
-  /// أول تشغيل: المدينة ثم تفعيل الأذان بالأذونات.
-  Future<void> _maybeAskCity() async {
-    final state = AppScope.of(context).state;
-    if (state.onboarded) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-    );
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  void _push(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final state = scope.state;
-    final now = DateTime.now();
     final city = state.city;
-    final today = PrayerTimes.compute(date: now, city: city, method: state.method);
-    final next = today.nextPrayer(now, city);
+    final today = PrayerTimes.compute(date: _now, city: city, method: state.method);
+    final next = today.nextPrayer(_now, city);
     final lastRead = state.lastRead;
 
-    return Scaffold(
-      body: AppBackground(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 118),
+    final dayOfYear = _now.difference(DateTime(_now.year, 1, 1)).inDays;
+    final total = scope.quran.data!.surahs.fold<int>(0, (a, s) => a + s.ayahCount);
+    final ayahIndex = (dayOfYear * 137 + 41) % total;
+    final pos = scope.quran.positionForIndex(ayahIndex);
+    final ayahSurah = scope.quran.surah(pos.surah);
+    final ayahText = ayahSurah.ayahs[pos.ayah - 1];
+
+    return ShellBackground(
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 26),
+          children: [
+            _TopBar(now: _now, onSettings: () => _push(const MoreScreen())),
+            const SizedBox(height: 12),
+            _PrayerHero(next: next, city: city, now: _now, today: today),
+            const SizedBox(height: 14),
+            if (lastRead != null) ...[
+              _ContinueCard(
+                surahName: scope.quran.surah(lastRead.surah).name,
+                ayah: lastRead.ayah,
+                onTap: () => _push(SurahScreen(
+                  surahNumber: lastRead.surah,
+                  initialAyah: lastRead.ayah,
+                )),
+              ),
+              const SizedBox(height: 14),
+            ],
+            _AyahOfDay(
+              text: ayahText,
+              surahName: ayahSurah.name,
+              ayah: pos.ayah,
+              onTap: () => _push(SurahScreen(surahNumber: pos.surah, initialAyah: pos.ayah)),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Text('الأقسام',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const Spacer(),
+                Text('${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
+                    style: TextStyle(fontSize: 11, color: context.accent)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.42,
+              children: [
+                _ActionCard(
+                  title: 'المصحف',
+                  subtitle: '١١٤ سورة',
+                  icon: Icons.menu_book_rounded,
+                  onTap: () => _push(const QuranScreen()),
+                ),
+                _ActionCard(
+                  title: 'الأذكار',
+                  subtitle: 'صباح ومساء',
+                  icon: Icons.auto_awesome_rounded,
+                  onTap: () => _push(const AdhkarScreen()),
+                ),
+                _ActionCard(
+                  title: 'السبحة',
+                  subtitle: 'عدّاد باللمس',
+                  icon: Icons.radio_button_checked_rounded,
+                  onTap: () => _push(const TasbihScreen()),
+                  filled: true,
+                ),
+                _ActionCard(
+                  title: 'المواقيت',
+                  subtitle: 'بدون إنترنت',
+                  icon: Icons.access_time_rounded,
+                  onTap: () => _push(const PrayerScreen()),
+                ),
+                _ActionCard(
+                  title: 'الورد اليومي',
+                  subtitle: 'ختمة وتقدّم',
+                  icon: Icons.track_changes_rounded,
+                  onTap: () => _push(const WirdScreen()),
+                ),
+                _ActionCard(
+                  title: 'أسماء الله',
+                  subtitle: '٩٩ اسمًا',
+                  icon: Icons.brightness_7_rounded,
+                  onTap: () => _push(const AsmaScreen()),
+                ),
+                _ActionCard(
+                  title: 'المفضلة',
+                  subtitle: 'آيات محفوظة',
+                  icon: Icons.bookmark_rounded,
+                  onTap: () => _push(const FavoritesScreen()),
+                ),
+                _ActionCard(
+                  title: 'القبلة',
+                  subtitle: 'اتجاه الكعبة',
+                  icon: Icons.explore_rounded,
+                  onTap: () => _push(const QiblaScreen()),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: Text(
+                'كل شيء داخل التطبيق — بدون إنترنت ولا حسابات',
+                style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.now, required this.onSettings});
+
+  final DateTime now;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Header(
-                next: next,
-                city: city,
-                now: now,
-                onSettings: () => _push(context, const SettingsScreen()),
-                onCity: () => showModalBottomSheet<bool>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Theme.of(context).cardTheme.color,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  builder: (_) => const CityPickerSheet(),
+              Text(
+                'السلام عليكم',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).hintColor,
                 ),
               ),
-              if (lastRead != null) _ContinueReading(surah: lastRead.surah, ayah: lastRead.ayah),
-              const SectionHeader('الأقسام'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.18,
-                  children: [
-                    SectionTile(
-                      title: 'المصحف',
-                      subtitle: '١١٤ سورة كاملة',
-                      icon: Icons.menu_book_rounded,
-                      onTap: () => _push(context, const QuranScreen()),
-                    ),
-                    SectionTile(
-                      title: 'الأذكار',
-                      subtitle: 'صباح ومساء ونوم',
-                      icon: Icons.auto_awesome_rounded,
-                      onTap: () => _push(context, const AdhkarScreen()),
-                    ),
-                    SectionTile(
-                      title: 'السبحة',
-                      subtitle: 'عدّاد باللمس',
-                      icon: Icons.radio_button_checked_rounded,
-                      onTap: () => _push(context, const TasbihScreen()),
-                      highlight: true,
-                    ),
-                    SectionTile(
-                      title: 'مواقيت الصلاة',
-                      subtitle: 'بدون إنترنت',
-                      icon: Icons.access_time_rounded,
-                      onTap: () => _push(context, const PrayerScreen()),
-                    ),
-                    SectionTile(
-                      title: 'أسماء الله الحسنى',
-                      subtitle: '٩٩ اسمًا',
-                      icon: Icons.brightness_7_rounded,
-                      onTap: () => _push(context, const AsmaScreen()),
-                    ),
-                    SectionTile(
-                      title: 'المفضلة',
-                      subtitle: 'آيات محفوظة',
-                      icon: Icons.bookmark_rounded,
-                      onTap: () => _push(context, const FavoritesScreen()),
-                    ),
-                    SectionTile(
-                      title: 'اتجاه القبلة',
-                      subtitle: 'بوصلة الكعبة',
-                      icon: Icons.explore_rounded,
-                      onTap: () => _push(context, const QiblaScreen()),
-                    ),
-                    SectionTile(
-                      title: 'الورد اليومي',
-                      subtitle: 'ورد وختمة',
-                      icon: Icons.track_changes_rounded,
-                      onTap: () => _push(context, const WirdScreen()),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              const GoldDivider(),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 14, 24, 0),
-                child: Text(
-                  'كل شيء داخل التطبيق: المصحف والأذكار والمواقيت تعمل بدون إنترنت ولا تُرسل بياناتك لأي مكان.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey, height: 1.7),
+              const SizedBox(height: 2),
+              Text(
+                HijriDate.fromGregorian(now).format(),
+                style: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
         ),
-      ),
+        IconButton(
+          onPressed: onSettings,
+          icon: const Icon(Icons.settings_rounded),
+          color: context.accent,
+        ),
+      ],
     );
-  }
-
-  void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({
+class _PrayerHero extends StatelessWidget {
+  const _PrayerHero({
     required this.next,
     required this.city,
     required this.now,
-    required this.onSettings,
-    required this.onCity,
+    required this.today,
   });
 
   final ({Prayer prayer, DateTime at}) next;
   final City city;
   final DateTime now;
-  final VoidCallback onSettings;
-  final VoidCallback onCity;
+  final PrayerTimes today;
+
+  static const _order = [
+    Prayer.fajr,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final localNext = PrayerTimes.inCity(next.at, city);
-    final greeting = now.hour < 12
-        ? 'صباح الخير'
-        : now.hour < 18
-            ? 'مساء الخير'
-            : 'مساء الخير';
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [AppColors.midGreen, AppColors.deepGreen],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.deepGreen.withValues(alpha: 0.25),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+    final palette = context.palette;
+    var diff = next.at.difference(now);
+    if (diff.isNegative) diff = Duration.zero;
+    final hh = diff.inHours.toString().padLeft(2, '0');
+    final mm = (diff.inMinutes % 60).toString().padLeft(2, '0');
+    final ss = (diff.inSeconds % 60).toString().padLeft(2, '0');
+
+    return BrandCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.nightlight_round, color: AppColors.softGold, size: 22),
-              const SizedBox(width: 8),
-              Text(
-                'سكينة القرآن',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.softGold,
-                  letterSpacing: 0.5,
-                ),
+              Pill(
+                label: 'الصلاة القادمة: ${next.prayer.label}',
+                color: palette.accent.withValues(alpha: 0.18),
+                textColor: palette.accentSoft,
               ),
               const Spacer(),
               Text(
-                HijriDate.fromGregorian(now).format(),
-                style: const TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 11.5,
-                  color: Colors.white70,
-                ),
-              ),
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: onSettings,
-                borderRadius: BorderRadius.circular(20),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.settings_rounded,
-                      color: AppColors.softGold, size: 20),
-                ),
+                city.name,
+                style: const TextStyle(fontSize: 11, color: Colors.white70),
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          Text(
-            greeting,
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 15,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'الصلاة القادمة: ${next.prayer.label}',
+                '$hh:$mm:$ss',
                 style: const TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 13,
-                  color: AppColors.softGold,
+                  fontSize: 40,
+                  height: 1.0,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: 1,
                 ),
               ),
-              const Spacer(),
-              Text(
-                PrayerTimes.formatTime(localNext),
-                style: const TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  'باقي',
+                  style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 14),
           Row(
             children: [
-              InkWell(
-                onTap: onCity,
-                child: Row(
-                  children: [
-                    Text(
-                      city.name,
-                      style: const TextStyle(fontSize: 11, color: Colors.white54),
-                    ),
-                    const Icon(Icons.expand_more_rounded,
-                        size: 14, color: Colors.white54),
-                  ],
+              for (final prayer in _order)
+                Expanded(
+                  child: _PrayerChip(
+                    label: prayer.label,
+                    time: PrayerTimes.formatTime(today.local(prayer, city)),
+                    active: prayer == next.prayer,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'باقي ${_countdown(next.at, now)}',
-                style: const TextStyle(fontSize: 11, color: Colors.white54),
-              ),
             ],
           ),
         ],
@@ -298,37 +311,245 @@ class _Header extends StatelessWidget {
   }
 }
 
-String _countdown(DateTime target, DateTime now) {
-  var diff = target.difference(now);
-  if (diff.isNegative) diff = Duration.zero;
-  final hours = diff.inHours;
-  final minutes = diff.inMinutes % 60;
-  if (hours > 0) return '${toArabicDigits(hours)} س ${toArabicDigits(minutes)} د';
-  return '${toArabicDigits(minutes)} دقيقة';
-}
+class _PrayerChip extends StatelessWidget {
+  const _PrayerChip({required this.label, required this.time, required this.active});
 
-class _ContinueReading extends StatelessWidget {
-  const _ContinueReading({required this.surah, required this.ayah});
-
-  final int surah;
-  final int ayah;
+  final String label;
+  final String time;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final scope = AppScope.of(context);
-    final surahName = scope.quran.surah(surah).name;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-      child: Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          leading: const Icon(Icons.bookmark_added_rounded, color: AppColors.gold),
-          title: Text('متابعة القراءة', style: Theme.of(context).textTheme.titleMedium),
-          subtitle: Text('سورة $surahName — الآية ${toArabicDigits(ayah)}'),
-          trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => SurahScreen(surahNumber: surah, initialAyah: ayah),
+    final palette = context.palette;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      decoration: BoxDecoration(
+        color: active
+            ? palette.accent.withValues(alpha: 0.22)
+            : Colors.white.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: active ? palette.accent.withValues(alpha: 0.6) : Colors.transparent,
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              color: active ? palette.accentSoft : Colors.white70,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            time,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 10,
+              color: active ? Colors.white : Colors.white60,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({
+    required this.surahName,
+    required this.ayah,
+    required this.onTap,
+  });
+
+  final String surahName;
+  final int ayah;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: context.cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.accent.withValues(alpha: 0.25)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.play_circle_fill_rounded, color: context.accent, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('متابعة القراءة',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    Text('سورة $surahName — الآية ${toArabicDigits(ayah)}',
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: context.accent),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AyahOfDay extends StatelessWidget {
+  const _AyahOfDay({
+    required this.text,
+    required this.surahName,
+    required this.ayah,
+    required this.onTap,
+  });
+
+  final String text;
+  final String surahName;
+  final int ayah;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: context.cardColor,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: context.accent.withValues(alpha: 0.18)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.auto_stories_rounded, size: 16, color: context.accent),
+                  const SizedBox(width: 6),
+                  Text('آية اليوم',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: context.accent,
+                      )),
+                  const Spacer(),
+                  Text('$surahName • ${toArabicDigits(ayah)}',
+                      style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'AmiriQuran',
+                  fontSize: 19,
+                  height: 2.0,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final dark = context.isDark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: filled
+                ? LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [palette.accent, palette.accentSoft],
+                  )
+                : LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [palette.primary, palette.deep],
+                  ),
+            boxShadow: [
+              BoxShadow(
+                color: palette.deep.withValues(alpha: dark ? 0.35 : 0.18),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  icon,
+                  size: 24,
+                  color: filled ? palette.deep : palette.accentSoft,
+                ),
+                const Spacer(),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: filled ? palette.deep : Colors.white,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 10.5,
+                    color: filled
+                        ? palette.deep.withValues(alpha: 0.7)
+                        : Colors.white70,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
