@@ -380,6 +380,46 @@ class PrayerNotifications {
     return scheduled;
   }
 
+  static const _fridayChannelId = 'friday_khutbah_v1';
+
+  /// تذكير أسبوعي قبل خطبة الجمعة (يتكرر كل جمعة لوحده).
+  static Future<void> scheduleFridayReminder({
+    required DateTime khutbahLocal,
+    required int minutes,
+  }) async {
+    await init();
+    await _plugin.cancel(id: 9401);
+    if (minutes <= 0) return;
+    final when = tz.TZDateTime.from(
+      khutbahLocal.subtract(Duration(minutes: minutes)),
+      tz.local,
+    );
+    try {
+      await _plugin.zonedSchedule(
+        id: 9401,
+        title: 'الجمعة · الخطبة بعد ${minutes} دقيقة',
+        body: 'جهّز نفسك للجمعة · تقبّل الله',
+        scheduledDate: when,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _fridayChannelId,
+            'تذكير الجمعة',
+            channelDescription: 'تنبيه قبل خطبة الجمعة',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+        androidScheduleMode: exactAllowed
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'jumuah:reminder',
+      );
+    } catch (e) {
+      debugPrint('friday reminder failed: $e');
+    }
+  }
+
   /// يعيد جدولة الأذان حسب إعدادات [state] الحالية.
   static Future<int> rescheduleFor(AppState state) async {
     if (!state.adhanEnabled) {

@@ -78,6 +78,9 @@ class AppState extends ChangeNotifier {
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
   static const _kWirdLastDay = 'wird_last_complete_day';
+  static const _kWirdHistory = 'wird_history';
+  static const _kKhutbahLog = 'khutbah_log';
+  static const _kFridayReminder = 'friday_reminder_minutes';
   static const _kHeroImage = 'hero_image';
   static const _kQiblaLock = 'qibla_locked_heading';
   static const _kQada = 'qada_counts';
@@ -366,6 +369,34 @@ class AppState extends ChangeNotifier {
   /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
+
+  // ---------- الجمعة: سجل الخطب وتذكير ----------
+  Set<String> _khutbahLog = {};
+  int _fridayReminderMinutes = 60;
+
+  /// أيام الجمعة اللي حضرت خطبتها (yyyy-mm-dd).
+  Set<String> get khutbahLog => Set.unmodifiable(_khutbahLog);
+
+  /// قبل خطبة الجمعة بكام دقيقة التنبيه (٠ = مقفول).
+  int get fridayReminderMinutes => _fridayReminderMinutes;
+
+  int get khutbahCount => _khutbahLog.length;
+
+  bool attendedKhutbah(DateTime day) =>
+      _khutbahLog.contains(day.toIso8601String().substring(0, 10));
+
+  Future<void> toggleKhutbah(DateTime day) async {
+    final key = day.toIso8601String().substring(0, 10);
+    if (!_khutbahLog.remove(key)) _khutbahLog.add(key);
+    notifyListeners();
+    await _prefs.setStringList(_kKhutbahLog, _khutbahLog.toList());
+  }
+
+  Future<void> setFridayReminder(int minutes) async {
+    _fridayReminderMinutes = minutes.clamp(0, 240);
+    notifyListeners();
+    await _prefs.setInt(_kFridayReminder, _fridayReminderMinutes);
+  }
 
   // ---------- الفوائت والقضاء ----------
   final Map<String, int> _qada = {};
@@ -751,6 +782,9 @@ class AppState extends ChangeNotifier {
     _adhanScheduled = _prefs.getInt(_kAdhanScheduled) ?? 0;
     _wirdTarget = _prefs.getInt(_kWirdTarget) ?? 20;
     _wirdStreak = _prefs.getInt(_kWirdStreak) ?? 0;
+    _loadWirdHistory();
+    _khutbahLog = (_prefs.getStringList(_kKhutbahLog) ?? const []).toSet();
+    _fridayReminderMinutes = _prefs.getInt(_kFridayReminder) ?? 60;
     final savedDay = _prefs.getString(_kWirdDay);
     _todayWirdAyahs =
         savedDay == _todayKey() ? (_prefs.getInt(_kWirdAyahs) ?? 0) : 0;
@@ -793,6 +827,39 @@ class AppState extends ChangeNotifier {
   int _todayWirdAyahs = 0;
   int _wirdStreak = 0;
 
+  /// آخر ٦٠ يوم: تاريخ → عدد الآيات المقروءة.
+  final Map<String, int> _wirdHistory = {};
+
+  Map<String, int> get wirdHistory => Map.unmodifiable(_wirdHistory);
+
+  void _loadWirdHistory() {
+    final raw = _prefs.getString(_kWirdHistory);
+    if (raw == null) return;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      _wirdHistory
+        ..clear()
+        ..addAll(map.map((k, v) => MapEntry(k, (v as num).toInt())));
+    } catch (_) {}
+  }
+
+  Future<void> _saveWirdHistory() async {
+    if (_wirdHistory.length > 60) {
+      final keys = _wirdHistory.keys.toList()..sort();
+      for (final k in keys.take(_wirdHistory.length - 60)) {
+        _wirdHistory.remove(k);
+      }
+    }
+    await _prefs.setString(_kWirdHistory, jsonEncode(_wirdHistory));
+  }
+
+  /// آيات يوم معيّن من السجل.
+  int wirdAyahsOn(DateTime day) {
+    final key = day.toIso8601String().substring(0, 10);
+    if (key == _todayKey()) return _todayWirdAyahs;
+    return _wirdHistory[key] ?? 0;
+  }
+
   int get wirdTarget => _wirdTarget;
   int get todayWirdAyahs => _todayWirdAyahs;
   int get wirdStreak => _wirdStreak;
@@ -814,6 +881,8 @@ class AppState extends ChangeNotifier {
     final before = _todayWirdAyahs;
     _todayWirdAyahs = before + ayahs;
     await _prefs.setInt(_kWirdAyahs, _todayWirdAyahs);
+    _wirdHistory[today] = _todayWirdAyahs;
+    await _saveWirdHistory();
     if (before < _wirdTarget && _todayWirdAyahs >= _wirdTarget) {
       final yesterday = DateTime.now()
           .subtract(const Duration(days: 1))

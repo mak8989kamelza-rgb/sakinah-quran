@@ -70,6 +70,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
             final rotation = locked != null
                 ? (bearing - locked)
                 : (hasCompass ? (bearing - heading!) : bearing);
+            // السهم بيطلع لفوق لما الموبايل يبقى في اتجاه القبلة.
+            final aligned = ((rotation % 360) + 360) % 360;
+            final onQibla = hasCompass && (aligned < 5 || aligned > 355);
 
             return Column(
               children: [
@@ -86,7 +89,35 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     color: context.palette.accent,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    color: onQibla
+                        ? context.palette.accent.withValues(alpha: 0.18)
+                        : Colors.transparent,
+                  ),
+                  child: Text(
+                    locked != null
+                        ? 'مثبّت على السجادة — السهم دلوقتي بالنسبة للوضع اللي ثبّتّه'
+                        : onQibla
+                            ? 'أنت في اتجاه القبلة ✓'
+                            : 'لفّ الموبايل لحد ما السهم يطلع لفوق ☝️',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: onQibla
+                          ? context.palette.accent
+                          : Theme.of(context).hintColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Expanded(
                   child: Center(
                     child: Stack(

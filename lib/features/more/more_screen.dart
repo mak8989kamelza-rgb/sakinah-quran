@@ -18,6 +18,9 @@ import '../tafsir/tafsir_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import '../umrah/umrah_screen.dart';
 import '../qada/qada_screen.dart';
+import '../travel/travel_screen.dart';
+import '../jumuah/jumuah_screen.dart';
+import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -39,6 +42,26 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'الجمعة',
+        subtitle: state.khutbahCount == 0
+            ? 'الخطبة وسجل الحضور'
+            : 'حضرت ${toArabicDigits(state.khutbahCount)} خطبة',
+        icon: Icons.mosque_rounded,
+        screen: const JumuahScreen(),
+      ),
+      (
+        title: 'مواقيت الطريق',
+        subtitle: 'مواقيت مكانك ومكان سفرك',
+        icon: Icons.flight_takeoff_rounded,
+        screen: const TravelScreen(),
+      ),
+      (
+        title: 'تقرير الورد',
+        subtitle: 'آخر ٣٠ يوم',
+        icon: Icons.insights_rounded,
+        screen: const WirdReportScreen(),
       ),
       (
         title: 'الفوائت والقضاء',
