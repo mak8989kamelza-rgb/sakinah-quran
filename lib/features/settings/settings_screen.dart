@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 import 'adhan_settings_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -11,130 +12,174 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final state = scope.state;
+    final palette = context.palette;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
-      body: AppBackground(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 26),
-          children: [
-            const SectionHeader('المظهر'),
-            Card(
-              child: Column(
-                children: [
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.light,
-                    groupValue: state.themeMode,
-                    title: const Text('نهاري'),
-                    onChanged: (v) => state.setThemeMode(v!),
+    return PremiumPage(
+      title: 'الإعدادات',
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 26),
+        children: [
+          _SectionTitle('المظهر'),
+          SoftCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final mode in [
+                  (ThemeMode.light, 'نهاري', Icons.light_mode_rounded),
+                  (ThemeMode.dark, 'ليلي', Icons.dark_mode_rounded),
+                  (ThemeMode.system, 'حسب النظام', Icons.brightness_auto_rounded),
+                ])
+                  ListTile(
+                    leading: Icon(mode.$3,
+                        color: state.themeMode == mode.$1
+                            ? palette.accent
+                            : Theme.of(context).hintColor,
+                        size: 20),
+                    title: Text(mode.$2,
+                        style: const TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                    trailing: state.themeMode == mode.$1
+                        ? Icon(Icons.check_circle_rounded, color: palette.accent, size: 20)
+                        : null,
+                    onTap: () => state.setThemeMode(mode.$1),
                   ),
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.dark,
-                    groupValue: state.themeMode,
-                    title: const Text('ليلي'),
-                    onChanged: (v) => state.setThemeMode(v!),
-                  ),
-                  RadioListTile<ThemeMode>(
-                    value: ThemeMode.system,
-                    groupValue: state.themeMode,
-                    title: const Text('حسب النظام'),
-                    onChanged: (v) => state.setThemeMode(v!),
-                  ),
-                ],
-              ),
+              ],
             ),
-            const SectionHeader('حجم خط المصحف'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Column(
+          ),
+          _SectionTitle('حجم خط المصحف'),
+          SoftCard(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Column(
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.text_decrease_rounded, size: 18),
-                        Expanded(
-                          child: Slider(
-                            value: state.fontScale,
-                            min: 0.8,
-                            max: 1.8,
-                            divisions: 10,
-                            activeColor: AppColors.gold,
-                            label: '${(state.fontScale * 100).round()}%',
-                            onChanged: (v) => state.setFontScale(v),
-                          ),
-                        ),
-                        const Icon(Icons.text_increase_rounded, size: 22),
-                      ],
-                    ),
-                    Text(
-                      'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
-                      style: TextStyle(
-                        fontFamily: 'AmiriQuran',
-                        fontSize: 22 * state.fontScale,
-                        height: 2,
+                    const Icon(Icons.text_decrease_rounded, size: 18),
+                    Expanded(
+                      child: Slider(
+                        value: state.fontScale,
+                        min: 0.8,
+                        max: 1.8,
+                        divisions: 10,
+                        activeColor: palette.accent,
+                        label: '${(state.fontScale * 100).round()}%',
+                        onChanged: (v) => state.setFontScale(v),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const Icon(Icons.text_increase_rounded, size: 22),
                   ],
                 ),
-              ),
-            ),
-            const SectionHeader('الأذان والتنبيهات'),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.notifications_active_rounded,
-                    color: AppColors.gold),
-                title: const Text('أذان تلقائي في وقت كل صلاة'),
-                subtitle: Text(
-                  state.adhanEnabled
-                      ? 'مفعّل — مجدول ${state.adhanScheduledCount} أذان'
-                      : 'مقفول — اضغط للتفعيل',
-                  style: const TextStyle(fontSize: 11.5),
+                const SizedBox(height: 4),
+                Text(
+                  'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
+                  style: TextStyle(
+                    fontFamily: 'AmiriQuran',
+                    fontSize: 22 * state.fontScale,
+                    height: 2,
+                  ),
                 ),
-                trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdhanSettingsScreen()),
-                ),
-              ),
+              ],
             ),
-            const SectionHeader('عن التطبيق'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'سكينة — تطبيق إسلامي يعمل بالكامل بدون إنترنت: المصحف كاملًا، الأذكار، السبحة، '
-                      'أسماء الله الحسنى، ومواقيت الصلاة. لا يوجد سيرفر ولا يتم إرسال أي بيانات.',
-                      style: TextStyle(fontSize: 12.5, height: 1.9),
+          ),
+          _SectionTitle('الأذان والتنبيهات'),
+          SoftCard(
+            padding: EdgeInsets.zero,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AdhanSettingsScreen()),
+            ),
+            child: ListTile(
+              leading: Icon(Icons.notifications_active_rounded, color: palette.accent, size: 20),
+              title: const Text('أذان تلقائي في وقت كل صلاة',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                state.adhanEnabled
+                    ? 'مفعّل — مجدول ${state.adhanScheduledCount} أذان'
+                    : 'مقفول — اضغط للتفعيل',
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 11.5),
+              ),
+              trailing: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 13, color: Theme.of(context).hintColor),
+            ),
+          ),
+          _SectionTitle('عن التطبيق'),
+          SoftCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'سكينة — تطبيق إسلامي يعمل بالكامل بدون إنترنت: المصحف كاملًا، الأذكار، السبحة، '
+                  'أسماء الله الحسنى، ومواقيت الصلاة. لا يوجد سيرفر ولا يتم إرسال أي بيانات.',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, height: 1.9),
+                ),
+                const SizedBox(height: 14),
+                Text('مصادر النصوص',
+                    style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: palette.accent)),
+                const SizedBox(height: 6),
+                for (final src in [scope.quran.data!.source, scope.adhkar.source, scope.asma.source])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      src,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 10.5,
+                        color: Theme.of(context).hintColor,
+                        height: 1.7,
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    const Text('مصادر النصوص',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                    const SizedBox(height: 6),
-                    Text(scope.quran.data!.source,
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, height: 1.7)),
-                    const SizedBox(height: 8),
-                    Text(scope.adhkar.source,
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, height: 1.7)),
-                    const SizedBox(height: 8),
-                    Text(scope.asma.source,
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, height: 1.7)),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'الخطوط: Amiri وAmiri Quran وCairo — رخصة الخطوط المفتوحة OFL.',
-                      style: TextStyle(fontSize: 11, color: Colors.grey, height: 1.7),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text('الإصدار ١.٠.٠',
-                        style: TextStyle(fontSize: 11, color: Colors.grey)),
-                  ],
+                  ),
+                const Text(
+                  'الخطوط: Amiri وAmiri Quran وCairo — رخصة الخطوط المفتوحة OFL.',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, height: 1.7),
                 ),
-              ),
+                const SizedBox(height: 12),
+                Text(
+                  'الإصدار ١.٠.٠',
+                  style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 16,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: palette.accent,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
@@ -48,136 +49,166 @@ class _TasbihScreenState extends State<TasbihScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context).state;
     final progress = (state.tasbihCount / state.tasbihTarget).clamp(0.0, 1.0);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = context.palette;
+    final dark = context.isDark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('السبحة'),
-        actions: [
-          IconButton(
-            tooltip: 'تصفير',
-            icon: const Icon(Icons.restart_alt_rounded),
-            onPressed: () async {
+    return PremiumPage(
+      title: 'السبحة',
+      subtitle: 'ذكرك الحالي: ${state.tasbihDhikr}',
+      actions: [
+        Material(
+          color: palette.accent.withValues(alpha: 0.14),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () async {
               await state.tasbihReset();
               await HapticFeedback.mediumImpact();
             },
+            child: Padding(
+              padding: const EdgeInsets.all(9),
+              child: Icon(Icons.restart_alt_rounded, size: 20, color: palette.accent),
+            ),
           ),
-        ],
-      ),
-      body: AppBackground(
-        child: Column(
-          children: [
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+        ),
+      ],
+      child: Column(
+        children: [
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                 state.tasbihDhikr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontFamily: 'Amiri', fontSize: 22, height: 1.9),
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 27,
+                  height: 1.6,
+                  color: dark ? palette.accentSoft : palette.deep,
+                ),
               ),
             ),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: () => _pickDhikr(context),
-              icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-              label: const Text('تغيير الذكر'),
-            ),
-            Expanded(
-              child: Center(
-                child: GestureDetector(
-                  onTap: _tap,
-                  child: AnimatedScale(
-                    scale: _scale,
-                    duration: const Duration(milliseconds: 120),
-                    child: SizedBox(
-                      width: 250,
-                      height: 250,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 250,
-                            height: 250,
-                            child: CircularProgressIndicator(
-                              value: progress,
-                              strokeWidth: 10,
-                              backgroundColor: dark
-                                  ? Colors.white12
-                                  : AppColors.darkGreen.withValues(alpha: 0.08),
-                              valueColor: const AlwaysStoppedAnimation(AppColors.gold),
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: () => _pickDhikr(context),
+            icon: Icon(Icons.swap_horiz_rounded, size: 18, color: palette.accent),
+            label: Text('تغيير الذكر', style: TextStyle(color: palette.accent, fontSize: 12.5)),
+          ),
+          Expanded(
+            child: Center(
+              child: GestureDetector(
+                onTap: _tap,
+                child: AnimatedScale(
+                  scale: _scale,
+                  duration: const Duration(milliseconds: 110),
+                  child: SizedBox(
+                    width: 268,
+                    height: 268,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 268,
+                          height: 268,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: progress),
+                            duration: const Duration(milliseconds: 350),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, _) => CircularProgressIndicator(
+                              value: value,
+                              strokeWidth: 12,
+                              strokeCap: StrokeCap.round,
+                              backgroundColor: palette.accent.withValues(alpha: 0.16),
+                              valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
                             ),
                           ),
-                          Container(
-                            width: 206,
-                            height: 206,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topRight,
-                                end: Alignment.bottomLeft,
-                                colors: dark
-                                    ? [const Color(0xFF12513F), AppColors.deepGreen]
-                                    : [AppColors.midGreen, AppColors.darkGreen],
+                        ),
+                        Container(
+                          width: 220,
+                          height: 220,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                              colors: [palette.primary, palette.deep],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: palette.deep.withValues(alpha: 0.35),
+                                blurRadius: 26,
+                                offset: const Offset(0, 12),
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.deepGreen.withValues(alpha: 0.3),
-                                  blurRadius: 22,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  toArabicDigits(state.tasbihCount),
-                                  style: const TextStyle(
-                                    fontFamily: 'Amiri',
-                                    fontSize: 60,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    height: 1.1,
-                                  ),
-                                ),
-                                Text(
-                                  'من ${toArabicDigits(state.tasbihTarget)}',
-                                  style: const TextStyle(fontFamily: 'Amiri', fontSize: 15, color: Colors.white70),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '${state.tasbihCount}',
+                                style: const TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 68,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  height: 1.05,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'من ${toArabicDigits(state.tasbihTarget)}',
+                                style: TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: 13,
+                                  color: palette.accentSoft,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                children: [
-                  for (final target in const [33, 34, 99, 100, 1000])
-                    ChoiceChip(
-                      label: Text(toArabicDigits(target)),
-                      selected: state.tasbihTarget == target,
-                      onSelected: (_) => state.tasbihSetTarget(target),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: [
+                for (final target in const [33, 34, 99, 100, 1000])
+                  ChoiceChip(
+                    label: Text(toArabicDigits(target)),
+                    selected: state.tasbihTarget == target,
+                    showCheckmark: false,
+                    labelStyle: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: state.tasbihTarget == target ? palette.deep : null,
                     ),
-                ],
-              ),
+                    selectedColor: palette.accent,
+                    onSelected: (_) => state.tasbihSetTarget(target),
+                  ),
+              ],
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 4, 24, 20),
-              child: Text(
-                'اضغط الدائرة للتسبيح — كل لمسة اهتزاز خفيف',
-                style: TextStyle(fontSize: 11.5, color: Colors.grey),
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
+            child: Text(
+              'اضغط الدائرة للتسبيح — كل لمسة اهتزاز خفيف',
+              style: TextStyle(fontSize: 11.5, color: Theme.of(context).hintColor),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -203,7 +234,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
               subtitle: Text('${toArabicDigits(item.target)} مرة',
                   style: const TextStyle(fontSize: 11.5)),
               trailing: state.tasbihDhikr == item.text
-                  ? const Icon(Icons.check_rounded, color: AppColors.gold)
+                  ? Icon(Icons.check_rounded, color: context.accent)
                   : null,
               onTap: () async {
                 await state.tasbihSetDhikr(item.text);

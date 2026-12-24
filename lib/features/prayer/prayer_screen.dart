@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../data/prayer_times.dart';
 import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 
 class PrayerScreen extends StatelessWidget {
   const PrayerScreen({super.key});
@@ -15,6 +16,7 @@ class PrayerScreen extends StatelessWidget {
     final now = DateTime.now();
     final today = PrayerTimes.compute(date: now, city: city, method: state.method);
     final next = today.nextPrayer(now, city);
+    final palette = context.palette;
     const order = [
       Prayer.fajr,
       Prayer.sunrise,
@@ -24,120 +26,204 @@ class PrayerScreen extends StatelessWidget {
       Prayer.isha,
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('مواقيت الصلاة')),
-      body: AppBackground(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 26),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PremiumPage(
+      title: 'مواقيت الصلاة',
+      subtitle: city.name,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 26),
+        children: [
+          SoftCard(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [palette.primary, palette.deep],
+            ),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.location_city_rounded, color: AppColors.gold, size: 20),
-                        const SizedBox(width: 8),
-                        const Text('المدينة',
-                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const Spacer(),
-                        Text(city.name,
-                            style: const TextStyle(fontSize: 12, color: AppColors.gold)),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: city.id,
-                        isExpanded: true,
-                        borderRadius: BorderRadius.circular(14),
-                        items: [
-                          for (final c in Cities.all)
-                            DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.name,
-                                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 14)),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            state.setCity(value);
-                            if (state.adhanEnabled) {
-                              PrayerNotifications.scheduleAhead(
-                                city: state.city,
-                                method: state.method,
-                                prayers: state.adhanPrayers,
-                                muezzinId: state.muezzinId,
-                              );
-                            }
-                          }
-                        },
+                    Icon(Icons.mosque_rounded, color: palette.accentSoft, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      'الصلاة القادمة',
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 12.5,
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
-                    const Divider(height: 18),
-                    Row(
-                      children: [
-                        const Icon(Icons.calculate_rounded, color: AppColors.gold, size: 20),
-                        const SizedBox(width: 8),
-                        const Text('طريقة الحساب',
-                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                      ],
+                    const Spacer(),
+                    Text(
+                      next.prayer.label,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: palette.accentSoft,
+                      ),
                     ),
-                    const SizedBox(height: 6),
-                    DropdownButtonHideUnderline(
-                      child: DropdownButton<CalcMethod>(
-                        value: state.method,
-                        isExpanded: true,
-                        borderRadius: BorderRadius.circular(14),
-                        items: [
-                          for (final m in CalcMethod.values)
-                            DropdownMenuItem(
-                              value: m,
-                              child: Text(m.label,
-                                  style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            state.setMethod(value);
-                            if (state.adhanEnabled) {
-                              PrayerNotifications.scheduleAhead(
-                                city: state.city,
-                                method: state.method,
-                                prayers: state.adhanPrayers,
-                                muezzinId: state.muezzinId,
-                              );
-                            }
-                          }
-                        },
+                    const SizedBox(width: 10),
+                    Text(
+                      PrayerTimes.formatTime(today.local(next.prayer, city)),
+                      style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  'المواقيت محسوبة على الجهاز من موقع الشمس — بدون إنترنت',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 10.5,
+                    color: Colors.white.withValues(alpha: 0.62),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SoftCard(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Label(icon: Icons.location_city_rounded, text: 'المدينة'),
+                const SizedBox(height: 4),
+                DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: city.id,
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(16),
+                    items: [
+                      for (final c in Cities.all)
+                        DropdownMenuItem(
+                          value: c.id,
+                          child: Text(c.name,
+                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        state.setCity(value);
+                        if (state.adhanEnabled) {
+                          PrayerNotifications.scheduleAhead(
+                            city: state.city,
+                            method: state.method,
+                            prayers: state.adhanPrayers,
+                            muezzinId: state.muezzinId,
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
+                Divider(height: 22, color: palette.accent.withValues(alpha: 0.18)),
+                _Label(icon: Icons.calculate_rounded, text: 'طريقة الحساب'),
+                const SizedBox(height: 4),
+                DropdownButtonHideUnderline(
+                  child: DropdownButton<CalcMethod>(
+                    value: state.method,
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(16),
+                    items: [
+                      for (final m in CalcMethod.values)
+                        DropdownMenuItem(
+                          value: m,
+                          child: Text(m.label,
+                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        state.setMethod(value);
+                        if (state.adhanEnabled) {
+                          PrayerNotifications.scheduleAhead(
+                            city: state.city,
+                            method: state.method,
+                            prayers: state.adhanPrayers,
+                            muezzinId: state.muezzinId,
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.only(right: 6, bottom: 8),
+            child: Text(
+              'مواقيت اليوم',
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: palette.accent,
               ),
             ),
-            const SectionHeader('مواقيت اليوم'),
-            for (final prayer in order)
-              _PrayerRow(
+          ),
+          for (final prayer in order)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _PrayerRow(
                 prayer: prayer,
                 time: PrayerTimes.formatTime(today.local(prayer, city)),
                 isNext: next.prayer == prayer && today.times[prayer]!.isAfter(now),
               ),
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18),
-              child: Text(
-                'المواقيت تُحسب على الجهاز من موقع الشمس (بدون إنترنت وبدون موقع GPS). '
-                'لا يُراعى التوقيت الصيفي للمدن خارج مصر.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10.5, color: Colors.grey, height: 1.8),
+            ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(
+              'لا يُراعى التوقيت الصيفي للمدن خارج مصر.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: Theme.of(context).hintColor,
+                height: 1.7,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label({required this.icon, required this.text, this.value});
+
+  final IconData icon;
+  final String text;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Row(
+      children: [
+        Icon(icon, color: palette.accent, size: 18),
+        const SizedBox(width: 8),
+        Text(
+          text,
+          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600, fontSize: 12.5),
+        ),
+        const Spacer(),
+        if (value != null)
+          Text(
+            value!,
+            style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: palette.accent),
+          ),
+      ],
     );
   }
 }
@@ -151,31 +237,37 @@ class _PrayerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 3),
-      color: isNext ? AppColors.gold.withValues(alpha: 0.18) : null,
-      child: ListTile(
-        leading: Icon(
-          isNext ? Icons.notifications_active_rounded : Icons.access_time_rounded,
-          color: isNext ? AppColors.gold : Colors.grey,
-          size: 20,
-        ),
-        title: Text(
-          prayer.label,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
+    final palette = context.palette;
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      color: isNext ? palette.accent.withValues(alpha: context.isDark ? 0.22 : 0.14) : null,
+      child: Row(
+        children: [
+          Icon(
+            isNext ? Icons.notifications_active_rounded : Icons.access_time_rounded,
+            color: isNext ? palette.accent : Theme.of(context).hintColor,
+            size: 18,
           ),
-        ),
-        trailing: Text(
-          time,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 16,
-            fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
-            color: isNext ? AppColors.gold : null,
+          const SizedBox(width: 12),
+          Text(
+            prayer.label,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 14,
+              fontWeight: isNext ? FontWeight.w800 : FontWeight.w500,
+            ),
           ),
-        ),
+          const Spacer(),
+          Text(
+            time,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 16,
+              fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
+              color: isNext ? palette.accent : null,
+            ),
+          ),
+        ],
       ),
     );
   }

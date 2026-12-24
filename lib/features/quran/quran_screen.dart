@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 import 'surah_screen.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -37,45 +38,56 @@ class _QuranScreenState extends State<QuranScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final surahs = scope.quran.data!.surahs;
-    return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: const Text('المصحف')),
-      body: AppBackground(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, widget.embedded ? 60 : 12, 16, 8),
-              child: TextField(
-                controller: _controller,
-                onChanged: _onQuery,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'ابحث في القرآن...',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _controller.clear();
-                            _onQuery('');
-                          },
-                        ),
-                  filled: true,
-                  fillColor: Theme.of(context).cardTheme.color,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
+    return PremiumPage(
+      embedded: widget.embedded,
+      title: 'المصحف',
+      subtitle: '${toArabicDigits(surahs.length)} سورة',
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: TextField(
+              controller: _controller,
+              onChanged: _onQuery,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
+              decoration: InputDecoration(
+                hintText: 'ابحث في القرآن...',
+                hintStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13),
+                prefixIcon: Icon(Icons.search_rounded, color: context.accent, size: 20),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          _controller.clear();
+                          _onQuery('');
+                        },
+                      ),
+                filled: true,
+                fillColor: context.cardColor,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(color: context.accent.withValues(alpha: 0.18)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(color: context.accent.withValues(alpha: 0.6)),
                 ),
               ),
             ),
-            Expanded(
-              child: _query.isEmpty
-                  ? _SurahList(surahs: surahs)
-                  : _SearchResults(query: _query, hits: _hits),
-            ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: _query.isEmpty
+                ? _SurahList(surahs: surahs)
+                : _SearchResults(query: _query, hits: _hits),
+          ),
+        ],
       ),
     );
   }
@@ -89,25 +101,48 @@ class _SurahList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       itemCount: surahs.length,
       itemBuilder: (context, index) {
         final s = surahs[index];
-        return Card(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          child: ListTile(
-            leading: _NumberBadge(number: s.number),
-            title: Text(
-              'سورة ${s.name}',
-              style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              '${s.revelation} • ${toArabicDigits(s.ayahCount)} آية',
-              style: const TextStyle(fontSize: 11.5),
-            ),
-            trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: SoftCard(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => SurahScreen(surahNumber: s.number)),
+            ),
+            child: Row(
+              children: [
+                NumberBadge(text: toArabicDigits(s.number), size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'سورة ${s.name}',
+                        style: const TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${s.revelation} • ${toArabicDigits(s.ayahCount)} آية',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.arrow_back_ios_new_rounded,
+                    size: 13, color: Theme.of(context).hintColor),
+              ],
             ),
           ),
         );
