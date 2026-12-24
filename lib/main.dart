@@ -11,6 +11,7 @@ import 'data/quran_repository.dart';
 import 'features/adhkar/adhkar_screen.dart';
 import 'features/asma/asma_screen.dart';
 import 'features/shell/app_shell.dart';
+import 'features/splash/splash_screen.dart';
 import 'features/prayer/prayer_screen.dart';
 import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
@@ -94,7 +95,7 @@ class SakinahApp extends StatelessWidget {
               textDirection: TextDirection.rtl,
               child: child ?? const SizedBox.shrink(),
             ),
-            home: const AppShell(),
+            home: const SplashGate(child: AppShell()),
             routes: {
               '/quran': (_) => const QuranScreen(),
               '/adhkar': (_) => const AdhkarScreen(),

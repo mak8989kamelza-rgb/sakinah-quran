@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../data/hijri.dart';
 import '../../data/prayer_times.dart';
 import '../../widgets/common.dart';
+import '../../widgets/wordmark.dart';
 import '../adhkar/adhkar_screen.dart';
 import '../asma/asma_screen.dart';
 import '../prayer/prayer_screen.dart';
@@ -189,21 +190,19 @@ class _TopBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'السلام عليكم',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context).hintColor,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                HijriDate.fromGregorian(now).format(),
-                style: const TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+              const SakinahWordmark(size: 34),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  Text(
+                    HijriDate.fromGregorian(now).format(),
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                        fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

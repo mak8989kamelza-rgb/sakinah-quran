@@ -100,7 +100,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 22),
           child: Text(
-            'أهلاً بك في سكينة القرآن 🌙',
+            'أهلاً بك في سكينة 🌙',
             style: TextStyle(fontFamily: 'Cairo', fontSize: 21, fontWeight: FontWeight.w800),
           ),
         ),
@@ -229,7 +229,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Expanded(
                   child: Text(
                     'تحذير: طول ما إذن الإشعارات أو المنبهات الدقيقة مقفول، الأذان مش هيضرب في وقته. '
-                    'تقدر تفتحهم من إعدادات الموبايل ← التطبيقات ← سكينة القرآن ← الإشعارات / المنبهات والتذكيرات.',
+                    'تقدر تفتحهم من إعدادات الموبايل ← التطبيقات ← سكينة ← الإشعارات / المنبهات والتذكيرات.',
                     style: TextStyle(fontSize: 11.5, height: 1.8, color: Color(0xFFC62828)),
                   ),
                 ),
