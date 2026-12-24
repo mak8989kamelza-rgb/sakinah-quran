@@ -94,7 +94,69 @@ class AppPalettes {
     darkCard: Color(0xFF261E13),
   );
 
-  static const all = [emerald, royalGold, midnight, rose, sand];
+  static const oled = AppPalette(
+    id: 'oled',
+    name: 'أسود عميق (OLED)',
+    primary: Color(0xFF12362B),
+    deep: Color(0xFF000000),
+    accent: Color(0xFFD8B45E),
+    accentSoft: Color(0xFFF1DFAC),
+    lightBg: Color(0xFF0A0A0A),
+    lightCard: Color(0xFF141414),
+    darkBg: Color(0xFF000000),
+    darkCard: Color(0xFF101010),
+  );
+
+  static const royal = AppPalette(
+    id: 'royal',
+    name: 'ملكي',
+    primary: Color(0xFF3A1B54),
+    deep: Color(0xFF170A26),
+    accent: Color(0xFFD9B76A),
+    accentSoft: Color(0xFFF0DFB4),
+    lightBg: Color(0xFFF8F4FB),
+    lightCard: Color(0xFFFFFFFF),
+    darkBg: Color(0xFF120A1C),
+    darkCard: Color(0xFF22122F),
+  );
+
+  static const turquoise = AppPalette(
+    id: 'turquoise',
+    name: 'فيروزي',
+    primary: Color(0xFF0C4F52),
+    deep: Color(0xFF042427),
+    accent: Color(0xFFD9A25F),
+    accentSoft: Color(0xFFF0D3AE),
+    lightBg: Color(0xFFF2F8F8),
+    lightCard: Color(0xFFFFFFFF),
+    darkBg: Color(0xFF06191B),
+    darkCard: Color(0xFF0D2A2D),
+  );
+
+  static const ivory = AppPalette(
+    id: 'ivory',
+    name: 'عاجي فخم',
+    primary: Color(0xFF1F4A3A),
+    deep: Color(0xFF0B2A20),
+    accent: Color(0xFFB08A3E),
+    accentSoft: Color(0xFFDCBE80),
+    lightBg: Color(0xFFFBF8F0),
+    lightCard: Color(0xFFFFFEFB),
+    darkBg: Color(0xFF12100B),
+    darkCard: Color(0xFF221E16),
+  );
+
+  static const all = [
+    emerald,
+    royalGold,
+    oled,
+    royal,
+    turquoise,
+    midnight,
+    rose,
+    sand,
+    ivory,
+  ];
 
   static AppPalette byId(String id) =>
       all.firstWhere((p) => p.id == id, orElse: () => emerald);

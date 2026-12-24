@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 import '../asma/asma_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../prayer/prayer_screen.dart';
@@ -160,11 +161,11 @@ class ThemePickerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context).state;
-    return Scaffold(
-      appBar: AppBar(title: const Text('الثيمات')),
-      body: ShellBackground(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+    return PremiumPage(
+      title: 'الثيمات',
+      subtitle: '${AppPalettes.all.length} لوحة ألوان — اختار اللي يريحك',
+      child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [
             Text('الوضع', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -190,7 +191,6 @@ class ThemePickerScreen extends StatelessWidget {
             ],
           ],
         ),
-      ),
     );
   }
 }

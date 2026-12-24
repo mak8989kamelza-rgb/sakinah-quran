@@ -26,6 +26,7 @@ import 'features/settings/muezzin_picker_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
 import 'features/wird/wird_screen.dart';
 import 'services/prayer_notifications.dart';
+import 'services/tilawa_service.dart';
 import 'widgets/common.dart';
 
 Future<void> main() async {
@@ -34,6 +35,7 @@ Future<void> main() async {
   final state = await AppState.load();
   // تحقق من المواقيت مقابل المصدر في الخلفية — ما بيعطّلش فتح التطبيق.
   final verification = state.verifyPrayerTimes();
+  TilawaService.instance.init();
   final quran = QuranRepository();
   await quran.load();
   final adhkar = await AdhkarRepository.load();

@@ -7,6 +7,8 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
+import '../../widgets/tilawa_bar.dart';
 
 class SurahScreen extends StatefulWidget {
   const SurahScreen({super.key, required this.surahNumber, this.initialAyah});
@@ -77,24 +79,25 @@ class _SurahScreenState extends State<SurahScreen> {
     final state = scope.state;
     final fontSize = 23.0 * state.fontScale;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('سورة ${surah.name}'),
-        actions: [
-          IconButton(
-            tooltip: 'تصغير الخط',
-            icon: const Icon(Icons.text_decrease_rounded),
-            onPressed: () => state.setFontScale(state.fontScale - 0.1),
-          ),
-          IconButton(
-            tooltip: 'تكبير الخط',
-            icon: const Icon(Icons.text_increase_rounded),
-            onPressed: () => state.setFontScale(state.fontScale + 0.1),
-          ),
-        ],
-      ),
-      body: AppBackground(
-        child: ScrollablePositionedList.builder(
+    return PremiumPage(
+      title: 'سورة ${surah.name}',
+      subtitle: '${surah.revelation} • ${toArabicDigits(surah.ayahCount)} آية',
+      actions: [
+        IconButton(
+          tooltip: 'تصغير الخط',
+          icon: const Icon(Icons.text_decrease_rounded, size: 20),
+          onPressed: () => state.setFontScale(state.fontScale - 0.1),
+        ),
+        IconButton(
+          tooltip: 'تكبير الخط',
+          icon: const Icon(Icons.text_increase_rounded, size: 20),
+          onPressed: () => state.setFontScale(state.fontScale + 0.1),
+        ),
+      ],
+      child: Column(
+        children: [
+          Expanded(
+            child: ScrollablePositionedList.builder(
           itemScrollController: _scrollController,
           itemPositionsListener: _positions,
           itemCount: surah.ayahs.length + 1,
@@ -178,7 +181,10 @@ class _SurahScreenState extends State<SurahScreen> {
               ),
             );
           },
-        ),
+            ),
+          ),
+          TilawaBar(surahNumber: surah.number, surahName: surah.name),
+        ],
       ),
     );
   }
