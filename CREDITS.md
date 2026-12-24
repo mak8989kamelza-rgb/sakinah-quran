@@ -13,7 +13,6 @@
 
 | الملف | المصدر | المؤلف | الرخصة |
 |---|---|---|---|
-| `adhan_1.ogg` | [Adhan.ogg](https://commons.wikimedia.org/wiki/File:Adhan.ogg) | Aishatu98 | CC0 |
 | `adhan_2.ogg` | [The Adhan - Aaqib Azeez.mp3](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) | Aaqib Azeez (رفعه Atcovi) | CC0 |
 | `adhan_maahur.ogg` | [AzaanMaahur.ogg](https://commons.wikimedia.org/wiki/File:AzaanMaahur.ogg) | Saeed Hatamzadeh-Varmazyar | CC BY-SA 4.0 |
 | `adhan_haram.ogg` | [Islamic call to worship.oga](https://commons.wikimedia.org/wiki/File:Islamic_call_to_worship.oga) | Mahfoudou | CC BY-SA 4.0 |

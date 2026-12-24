@@ -39,13 +39,6 @@ class Muezzin {
 
   static const all = <Muezzin>[
     Muezzin(
-      id: 'adhan_1',
-      name: 'أذان قصير',
-      asset: 'adhan_1',
-      credit: 'Aishatu98 · CC0',
-      seconds: 42,
-    ),
-    Muezzin(
       id: 'adhan_2',
       name: 'أذان متوسط',
       asset: 'adhan_2',

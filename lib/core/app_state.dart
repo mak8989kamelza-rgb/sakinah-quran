@@ -321,7 +321,7 @@ class AppState extends ChangeNotifier {
     Prayer.maghrib,
     Prayer.isha,
   };
-  String _muezzinId = 'adhan_1';
+  String _muezzinId = 'adhan_2';
   int _adhanScheduled = 0;
 
   bool get adhanEnabled => _adhanEnabled;
@@ -359,7 +359,7 @@ class AppState extends ChangeNotifier {
               orElse: () => Prayer.fajr))
           .toSet();
     }
-    _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_1';
+    _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_2';
     final prayerMuezzins = _prefs.getString(_kPrayerMuezzins);
     if (prayerMuezzins != null) {
       try {

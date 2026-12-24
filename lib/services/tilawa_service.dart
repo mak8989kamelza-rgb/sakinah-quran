@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart' as ja;
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -43,7 +44,7 @@ class TilawaService extends ChangeNotifier {
 
   static const _kReciter = 'tilawa_reciter';
 
-  final AudioPlayer _player = AudioPlayer();
+  final ja.AudioPlayer _player = ja.AudioPlayer();
   SharedPreferences? _prefs;
   Directory? _root;
   Timer? _ticker;
@@ -72,18 +73,12 @@ class TilawaService extends ChangeNotifier {
     if (_prefs != null) return;
     _prefs = await SharedPreferences.getInstance();
     _reciter = Reciter.byId(_prefs!.getString(_kReciter) ?? Reciter.all.first.id);
-    _player.onPlayerComplete.listen((_) async {
-      _playing = false;
-      _position = Duration.zero;
-      notifyListeners();
-    });
-    _player.onPositionChanged.listen((p) {
-      _position = p;
-      notifyListeners();
-    });
-    _player.onDurationChanged.listen((d) {
-      _duration = d;
-      notifyListeners();
+    _player.playerStateStream.listen((state) {
+      if (state.processingState == ja.ProcessingState.completed) {
+        _playing = false;
+        _position = Duration.zero;
+        notifyListeners();
+      }
     });
   }
 
@@ -206,7 +201,7 @@ class TilawaService extends ChangeNotifier {
   }
 
   /// يشغّل السورة من الملف الموجود على الجهاز فقط — مفيش أي طلب نت هنا.
-  Future<bool> play(int surah) async {
+  Future<bool> play(int surah, {String? surahName}) async {
     if (kIsWeb) {
       _lastError = 'التشغيل متاح على الأندرويد';
       notifyListeners();
@@ -229,13 +224,24 @@ class TilawaService extends ChangeNotifier {
         _position = Duration.zero;
         _duration = Duration.zero;
         _currentSurah = surah;
-        await _player.setSourceDeviceFile(file.path);
+        await _player.setAudioSource(
+          ja.AudioSource.file(
+            file.path,
+            tag: MediaItem(
+              id: 'surah_$surah',
+              title: 'سورة ${surahName ?? ''}'.trim(),
+              artist: _reciter.name,
+              album: 'سكينة — القرآن الكريم',
+            ),
+          ),
+        );
+        _duration = _player.duration ?? Duration.zero;
         final saved = _prefs?.getInt('tilawa_pos_${_reciter.id}_$surah') ?? 0;
         if (saved > 0) {
           await _player.seek(Duration(milliseconds: saved));
         }
       }
-      await _player.resume();
+      await _player.play();
       _playing = true;
       _startTicker();
       return true;
@@ -272,7 +278,14 @@ class TilawaService extends ChangeNotifier {
 
   void _startTicker() {
     _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 5), (_) => _persistPosition());
+    var ticks = 0;
+    _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      _position = _player.position;
+      _duration = _player.duration ?? _duration;
+      ticks++;
+      if (ticks % 10 == 0) _persistPosition();
+      notifyListeners();
+    });
   }
 
   void _persistPosition() {

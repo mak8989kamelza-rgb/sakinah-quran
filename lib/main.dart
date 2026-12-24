@@ -27,6 +27,7 @@ import 'features/tasbih/tasbih_screen.dart';
 import 'features/wird/wird_screen.dart';
 import 'services/prayer_notifications.dart';
 import 'services/tilawa_service.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'widgets/common.dart';
 
 Future<void> main() async {
@@ -35,6 +36,18 @@ Future<void> main() async {
   final state = await AppState.load();
   // تحقق من المواقيت مقابل المصدر في الخلفية — ما بيعطّلش فتح التطبيق.
   final verification = state.verifyPrayerTimes();
+  if (!kIsWeb) {
+    try {
+      await JustAudioBackground.init(
+        androidNotificationChannelId: 'com.sakinah.quran.tilawa',
+        androidNotificationChannelName: 'تلاوة القرآن',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+      );
+    } catch (e) {
+      debugPrint('audio background init failed: $e');
+    }
+  }
   TilawaService.instance.init();
   final quran = QuranRepository();
   await quran.load();

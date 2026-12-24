@@ -175,7 +175,7 @@ class _TilawaBarState extends State<TilawaBar> {
                         if (isThis && _service.playing) {
                           await _service.pause();
                         } else {
-                          await _service.play(widget.surahNumber);
+                          await _service.play(widget.surahNumber, surahName: widget.surahName);
                         }
                       },
                       child: Padding(
