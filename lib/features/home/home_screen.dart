@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_state.dart';
 import '../../core/theme.dart';
+import '../../data/daily_dua.dart';
 import '../../data/hijri.dart';
 import '../../data/prayer_times.dart';
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 import '../../widgets/wordmark.dart';
 import '../adhkar/adhkar_screen.dart';
 import '../asma/asma_screen.dart';
@@ -99,6 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ayah: pos.ayah,
               onTap: () => _push(SurahScreen(surahNumber: pos.surah, initialAyah: pos.ayah)),
             ),
+            const SizedBox(height: 12),
+            _DailyGoal(state: state, now: _now),
+            const SizedBox(height: 12),
+            _DailyDuaCard(now: _now),
             const SizedBox(height: 18),
             Row(
               children: [
@@ -691,3 +698,182 @@ String arabicMonth(int m) => const [
       'نوفمبر',
       'ديسمبر',
     ][(m - 1).clamp(0, 11)];
+
+
+/// هدف اليوم: الصلوات الخمس + ورد القرآن + الأذكار.
+class _DailyGoal extends StatelessWidget {
+  const _DailyGoal({required this.state, required this.now});
+
+  final AppState state;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final prayed = state.prayedOn(now).length;
+    final wirdDone = state.todayWirdAyahs >= state.wirdTarget;
+    final adhkarDone = state.adhkarCycleStart != null;
+    final done = prayed + (wirdDone ? 1 : 0) + (adhkarDone ? 1 : 0);
+    const total = 7;
+
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: CircularProgressIndicator(
+                    value: done / total,
+                    strokeWidth: 5,
+                    backgroundColor:
+                        palette.accent.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation(palette.accent),
+                  ),
+                ),
+                Text(
+                  toArabicDigits(done),
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: palette.accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'هدف اليوم',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: palette.accent,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    _GoalChip(
+                      label: 'الصلوات ${toArabicDigits(prayed)}/٥',
+                      done: prayed >= 5,
+                    ),
+                    _GoalChip(
+                      label: wirdDone
+                          ? 'ورد القرآن ✓'
+                          : 'ورد القرآن ${toArabicDigits(state.todayWirdAyahs)}/${toArabicDigits(state.wirdTarget)}',
+                      done: wirdDone,
+                    ),
+                    _GoalChip(label: 'الأذكار', done: adhkarDone),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoalChip extends StatelessWidget {
+  const _GoalChip({required this.label, required this.done});
+
+  final String label;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: done
+            ? palette.accent.withValues(alpha: 0.18)
+            : Theme.of(context).hintColor.withValues(alpha: 0.08),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: done ? palette.accent : Theme.of(context).hintColor,
+        ),
+      ),
+    );
+  }
+}
+
+/// دعاء اليوم (مصدره مكتوب).
+class _DailyDuaCard extends StatelessWidget {
+  const _DailyDuaCard({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final dua = DailyDua.forDate(now);
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.favorite_rounded, size: 15, color: palette.accent),
+              const SizedBox(width: 6),
+              Text(
+                'دعاء اليوم · ${dua.title}',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: palette.accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            dua.text,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'AmiriQuran',
+              fontSize: 18,
+              height: 1.9,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'المصدر: ${dua.source}',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 9.5,
+              height: 1.6,
+              color: Theme.of(context).hintColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
