@@ -6,6 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../core/app_state.dart';
 import '../data/prayer_times.dart';
 
 /// مؤذن متاح للاختيار (ملفات صوتية بترخيص CC0 مدمجة في التطبيق).
@@ -377,6 +378,27 @@ class PrayerNotifications {
       }
     }
     return scheduled;
+  }
+
+  /// يعيد جدولة الأذان حسب إعدادات [state] الحالية.
+  static Future<int> rescheduleFor(AppState state) async {
+    if (!state.adhanEnabled) {
+      await cancelAll();
+      await state.setAdhanScheduledCount(0);
+      return 0;
+    }
+    final count = await scheduleAhead(
+      city: state.city,
+      method: state.method,
+      prayers: state.adhanPrayers,
+      muezzinId: state.muezzinId,
+      prayerMuezzins: state.prayerMuezzins,
+      preAdhanMinutes: state.preAdhanMinutes,
+      fajrAlarm: state.fajrAlarm,
+      offsets: state.prayerOffsets,
+    );
+    await state.setAdhanScheduledCount(count);
+    return count;
   }
 
   /// المواقيت القادمة المجدولة (للعرض في الإعدادات).

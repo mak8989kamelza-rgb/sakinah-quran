@@ -10,6 +10,12 @@ import 'package:sakinah/widgets/common.dart';
 void main() {
   testWidgets('الضغط على علامة الصح بيسجّل الصلاة في السجل', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    // شاشة طويلة عشان كل الصفوف تتبني في التيست.
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final prefs = await SharedPreferences.getInstance();
     final state = AppState(prefs);
 
@@ -40,5 +46,8 @@ void main() {
 
     expect(state.prayedOn(today).length, 1,
         reason: 'المفروض صلاة واحدة اتعلّمت');
+
+    // الشاشة فيها عدّاد حي (Timer) · لازم نشيلها في الآخر عشان التيست يقفل نضيف.
+    await tester.pumpWidget(const SizedBox());
   });
 }

@@ -99,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('الأقسام',
                     style: Theme.of(context).textTheme.titleMedium),
                 const Spacer(),
-                Text('${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
+                Text('وردك النهاردة · ${toArabicDigits(state.todayWirdAyahs)} آية',
                     style: TextStyle(fontSize: 11, color: context.accent)),
               ],
             ),
@@ -454,15 +454,21 @@ class _AyahOfDay extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                text,
+                ayahForDisplay(text),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
+                softWrap: true,
+                maxLines: 3,
                 style: const TextStyle(
                   fontFamily: 'AmiriQuran',
-                  fontSize: 19,
-                  height: 2.0,
+                  fontSize: 31,
+                  height: 1.7,
+                ),
+                strutStyle: const StrutStyle(
+                  fontFamily: 'AmiriQuran',
+                  fontSize: 31,
+                  height: 1.7,
+                  forceStrutHeight: true,
                 ),
               ),
             ],
@@ -557,3 +563,11 @@ class _ActionCard extends StatelessWidget {
     );
   }
 }
+
+/// تحضير نص الآية للعرض: الرسم العثماني بيحط مسافة بين التنوين والألف اللي بعده
+/// (زي «نَبَاتࣰ ا»)، والمسافة دي بتخلّي النص يتقطع في نص الكلمة على الشاشة.
+/// بنشيل المسافة دي بس للعرض، والنص الأصلي في ملف القرآن ما بيتغيّرش.
+String ayahForDisplay(String raw) => raw
+    .replaceAll('\u08F0 \u0627', '\u08F0\u0627')
+    .replaceAll('\u08F1 \u0627', '\u08F1\u0627')
+    .replaceAll('\u08F2 \u0627', '\u08F2\u0627');

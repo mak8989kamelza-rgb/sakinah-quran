@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -19,6 +22,49 @@ class PrayerScreen extends StatefulWidget {
 class _PrayerScreenState extends State<PrayerScreen> {
   /// 0 = النهاردة، -1 = إمبارح، +1 = بكرة
   int _dayOffset = 0;
+
+  /// عدّاد حي: الحلقة والوقت المتبقي بيتحركوا كل ثانية.
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _dayOffset == 0) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  /// يفتح/يقفل أذان صلاة واحدة من صف المواقيت نفسه.
+  Future<void> _toggleAdhan(AppState state, Prayer prayer) async {
+    final wasOn = state.adhanPrayers.contains(prayer);
+    await state.setAdhanPrayer(prayer, !wasOn);
+    if (!wasOn && !state.adhanEnabled) {
+      // لو الأذان التلقائي كله مقفول، أول صلاة تفتحه بتشغّله.
+      await state.setAdhanEnabled(true);
+    }
+    final count = await PrayerNotifications.rescheduleFor(state);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            !wasOn
+                ? (count > 0
+                    ? 'أذان ${prayer.label} اتفعّل · مجدول ${toArabicDigits(count)} أذان'
+                    : 'أذان ${prayer.label} اتفعّل · فعّل إذن الإشعارات من الإعدادات')
+                : 'أذان ${prayer.label} اتقفل',
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,41 +178,53 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                if (_dayOffset == 0) ...[
-                  Text(
-                    next.prayer.label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: palette.accentSoft,
+                if (_dayOffset == 0)
+                  Center(
+                    child: _NextRing(
+                      progress: _progressToNext(today, next, now, city, day, state),
+                      gold: palette.accentSoft,
+                      goldBright: const Color(0xFFF6E3A8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            next.prayer.label,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: palette.accentSoft,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            PrayerTimes.formatTime(today.local(next.prayer, city)),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'باقي ${_countdown(today.local(next.prayer, city).difference(now))}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    PrayerTimes.formatTime(today.local(next.prayer, city)),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 42,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      height: 1.05,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'باقي ${_countdown(today.local(next.prayer, city).difference(now))}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.8),
-                    ),
-                  ),
-                ] else
+                  )
+                else
                   Text(
                     'مواقيت ${_dayOffset == 1 ? 'بكرة' : _dayOffset == -1 ? 'إمبارح' : _gregorian(day)}',
                     textAlign: TextAlign.center,
@@ -309,6 +367,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     next.prayer == prayer &&
                     today.times[prayer]!.isAfter(now),
                 prayed: state.isPrayed(day, prayer.name),
+                adhanOn: prayer != Prayer.sunrise &&
+                    state.adhanEnabled &&
+                    state.adhanPrayers.contains(prayer),
+                onToggleAdhan: prayer == Prayer.sunrise
+                    ? null
+                    : () => _toggleAdhan(state, prayer),
                 onToggle: prayer == Prayer.sunrise
                     ? null
                     : () => state.togglePrayed(day, prayer.name),
@@ -376,6 +440,8 @@ class _PrayerRow extends StatelessWidget {
     required this.time,
     required this.isNext,
     required this.prayed,
+    required this.adhanOn,
+    required this.onToggleAdhan,
     required this.onToggle,
   });
 
@@ -383,6 +449,13 @@ class _PrayerRow extends StatelessWidget {
   final String time;
   final bool isNext;
   final bool prayed;
+
+  /// أذان الصلاة دي شغال؟
+  final bool adhanOn;
+
+  /// كتم/تشغيل أذان الصلاة دي (null لصلاة الشمس).
+  final VoidCallback? onToggleAdhan;
+
   final VoidCallback? onToggle;
 
   IconData get _icon => switch (prayer) {
@@ -420,29 +493,30 @@ class _PrayerRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                prayer.label,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 13.5,
-                  fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
-                ),
-              ),
-              if (isNext)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  'الصلاة القادمة',
+                  prayer.label,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    fontSize: 9,
-                    color: palette.accent,
+                    fontSize: 13.5,
+                    fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
-            ],
+                if (isNext)
+                  Text(
+                    'الصلاة القادمة',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 9,
+                      color: palette.accent,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          const Spacer(),
           Text(
             time,
             style: TextStyle(
@@ -452,7 +526,35 @@ class _PrayerRow extends StatelessWidget {
               color: isNext ? palette.accent : null,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          if (onToggleAdhan != null)
+            GestureDetector(
+              onTap: onToggleAdhan,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: adhanOn
+                      ? palette.accent.withValues(alpha: 0.14)
+                      : Colors.transparent,
+                ),
+                child: Icon(
+                  adhanOn
+                      ? Icons.volume_up_rounded
+                      : Icons.volume_off_rounded,
+                  size: 17,
+                  color: adhanOn
+                      ? palette.accent
+                      : hint.withValues(alpha: 0.5),
+                ),
+              ),
+            )
+          else
+            const SizedBox(width: 28),
+          const SizedBox(width: 6),
           if (onToggle == null)
             const SizedBox(width: 30)
           else
@@ -564,3 +666,138 @@ String _countdown(Duration d) {
 
 String _gregorian(DateTime d) =>
     '${toArabicDigits(d.day)}/${toArabicDigits(d.month)}';
+
+/// نسبة الوقت اللي عدّى من الصلاة اللي فاتت للصلاة الجاية (٠ لـ١).
+double _progressToNext(
+  PrayerTimes times,
+  ({Prayer prayer, DateTime at}) next,
+  DateTime now,
+  City city,
+  DateTime day,
+  AppState state,
+) {
+  const ordered = [
+    Prayer.fajr,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
+  DateTime? previous;
+  for (var i = ordered.length - 1; i >= 0; i--) {
+    final at = times.times[ordered[i]]!;
+    if (at.isBefore(next.at)) {
+      previous = at;
+      break;
+    }
+  }
+  previous ??= PrayerTimes.compute(
+    date: day.subtract(const Duration(days: 1)),
+    city: city,
+    method: state.method,
+    offsets: state.prayerOffsets,
+  ).times[Prayer.isha]!;
+  final total = next.at.difference(previous).inSeconds;
+  if (total <= 0) return 0;
+  return (now.difference(previous).inSeconds / total).clamp(0.0, 1.0);
+}
+
+/// حلقة ذهبية حوالين الصلاة القادمة بتلف مع الوقت.
+class _NextRing extends StatelessWidget {
+  const _NextRing({
+    required this.progress,
+    required this.gold,
+    required this.goldBright,
+    required this.child,
+  });
+
+  final double progress;
+  final Color gold;
+  final Color goldBright;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 186,
+      height: 186,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _RingPainter(
+                progress: progress,
+                track: Colors.white.withValues(alpha: 0.14),
+                gold: gold,
+                goldBright: goldBright,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 30),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({
+    required this.progress,
+    required this.track,
+    required this.gold,
+    required this.goldBright,
+  });
+
+  final double progress;
+  final Color track;
+  final Color gold;
+  final Color goldBright;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 6;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = track,
+    );
+
+    const start = -math.pi / 2;
+    final sweep = (2 * math.pi * progress).clamp(0.0, 2 * math.pi);
+    if (sweep > 0.02) {
+      final arc = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeCap = StrokeCap.round
+        ..shader = SweepGradient(
+          startAngle: 0,
+          endAngle: 2 * math.pi,
+          colors: [goldBright, gold, goldBright],
+          transform: const GradientRotation(-math.pi / 2),
+        ).createShader(rect);
+      canvas.drawArc(rect, start, sweep, false, arc);
+
+      // نقطة ذهبية على رأس الحلقة.
+      final angle = start + sweep;
+      final head = Offset(
+        center.dx + radius * math.cos(angle),
+        center.dy + radius * math.sin(angle),
+      );
+      canvas.drawCircle(head, 4, Paint()..color = goldBright);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.progress != progress || old.gold != gold || old.track != track;
+}

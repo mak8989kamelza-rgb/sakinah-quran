@@ -25,7 +25,6 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
   bool _loading = true;
   ({bool notifications, bool exact, bool battery})? _status;
   bool _silentAccess = false;
-  int _silentWindows = 0;
 
   @override
   void initState() {
@@ -50,13 +49,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
     final count = await PrayerNotifications.pendingCount();
     final status = await PrayerNotifications.systemStatus();
     final silentAccess = await SilentMode.hasAccess();
-    final silentWindows = silentAccess ? await SilentMode.scheduledWindows() : 0;
     if (!mounted) return;
     setState(() {
       _pending = count;
       _status = status;
       _silentAccess = silentAccess;
-      _silentWindows = silentWindows;
       _loading = false;
     });
   }
