@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../data/hijri.dart';
 import '../../data/prayer_times.dart';
 import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 import '../../core/app_state.dart';
 
-class PrayerScreen extends StatelessWidget {
+class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
+
+  @override
+  State<PrayerScreen> createState() => _PrayerScreenState();
+}
+
+class _PrayerScreenState extends State<PrayerScreen> {
+  /// 0 = النهاردة، -1 = إمبارح، +1 = بكرة
+  int _dayOffset = 0;
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context).state;
     final city = state.city;
     final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day)
+        .add(Duration(days: _dayOffset));
     final today = PrayerTimes.compute(
-      date: now,
+      date: day,
       city: city,
       method: state.method,
       offsets: state.prayerOffsets,
@@ -44,56 +55,112 @@ class PrayerScreen extends StatelessWidget {
               end: Alignment.bottomLeft,
               colors: [palette.primary, palette.deep],
             ),
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.mosque_rounded,
-                      color: palette.accentSoft,
-                      size: 18,
+                    _DayArrow(
+                      icon: Icons.arrow_forward_ios_rounded,
+                      onTap: () => setState(() => _dayOffset -= 1),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'الصلاة القادمة',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 12.5,
-                        color: Colors.white.withValues(alpha: 0.9),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _dayOffset = 0),
+                        child: Column(
+                          children: [
+                            Text(
+                              HijriDate.fromGregorian(day).format(),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white.withValues(alpha: 0.95),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _dayOffset == 0
+                                  ? 'النهاردة · ${city.name}'
+                                  : '${_gregorian(day)} · ${city.name}',
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 10,
+                                color: Colors.white.withValues(alpha: 0.65),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      next.prayer.label,
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: palette.accentSoft,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      PrayerTimes.formatTime(today.local(next.prayer, city)),
-                      style: const TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                    _DayArrow(
+                      icon: Icons.arrow_back_ios_rounded,
+                      onTap: () => setState(() => _dayOffset += 1),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'المواقيت محسوبة على الجهاز من موقع الشمس · بدون إنترنت',
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 10.5,
-                    color: Colors.white.withValues(alpha: 0.62),
+                const SizedBox(height: 12),
+                if (_dayOffset == 0) ...[
+                  Text(
+                    next.prayer.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: palette.accentSoft,
+                    ),
                   ),
+                  const SizedBox(height: 2),
+                  Text(
+                    PrayerTimes.formatTime(today.local(next.prayer, city)),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 42,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.05,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'باقي ${_countdown(today.local(next.prayer, city).difference(now))}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ] else
+                  Text(
+                    'مواقيت ${_dayOffset == 1 ? 'بكرة' : _dayOffset == -1 ? 'إمبارح' : _gregorian(day)}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _HeaderStat(
+                      label: 'الصلوات المعلّمة',
+                      value:
+                          '${toArabicDigits(state.prayedOn(day).length)} / ٥',
+                    ),
+                    const SizedBox(width: 10),
+                    _HeaderStat(
+                      label: 'التزام متتالي',
+                      value: '${toArabicDigits(state.prayerStreak)} يوم',
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -208,8 +275,13 @@ class PrayerScreen extends StatelessWidget {
               child: _PrayerRow(
                 prayer: prayer,
                 time: PrayerTimes.formatTime(today.local(prayer, city)),
-                isNext:
-                    next.prayer == prayer && today.times[prayer]!.isAfter(now),
+                isNext: _dayOffset == 0 &&
+                    next.prayer == prayer &&
+                    today.times[prayer]!.isAfter(now),
+                prayed: state.isPrayed(day, prayer.name),
+                onToggle: prayer == Prayer.sunrise
+                    ? null
+                    : () => state.togglePrayed(day, prayer.name),
               ),
             ),
           const SizedBox(height: 12),
@@ -273,37 +345,72 @@ class _PrayerRow extends StatelessWidget {
     required this.prayer,
     required this.time,
     required this.isNext,
+    required this.prayed,
+    required this.onToggle,
   });
 
   final Prayer prayer;
   final String time;
   final bool isNext;
+  final bool prayed;
+  final VoidCallback? onToggle;
+
+  IconData get _icon => switch (prayer) {
+        Prayer.fajr => Icons.nightlight_round,
+        Prayer.sunrise => Icons.wb_twilight_rounded,
+        Prayer.dhuhr => Icons.wb_sunny_rounded,
+        Prayer.asr => Icons.wb_sunny_outlined,
+        Prayer.maghrib => Icons.brightness_4_rounded,
+        Prayer.isha => Icons.dark_mode_rounded,
+      };
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final hint = Theme.of(context).hintColor;
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       color: isNext
           ? palette.accent.withValues(alpha: context.isDark ? 0.22 : 0.14)
           : null,
       child: Row(
         children: [
-          Icon(
-            isNext
-                ? Icons.notifications_active_rounded
-                : Icons.access_time_rounded,
-            color: isNext ? palette.accent : Theme.of(context).hintColor,
-            size: 18,
-          ),
-          const SizedBox(width: 12),
-          Text(
-            prayer.label,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 14,
-              fontWeight: isNext ? FontWeight.w800 : FontWeight.w500,
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: palette.accent.withValues(alpha: context.isDark ? 0.2 : 0.12),
             ),
+            child: Icon(
+              _icon,
+              size: 17,
+              color: isNext ? palette.accent : palette.accent.withValues(alpha: 0.85),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                prayer.label,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 13.5,
+                  fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
+                ),
+              ),
+              if (isNext)
+                Text(
+                  'الصلاة القادمة',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 9,
+                    color: palette.accent,
+                  ),
+                ),
+            ],
           ),
           const Spacer(),
           Text(
@@ -311,12 +418,119 @@ class _PrayerRow extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Cairo',
               fontSize: 16,
-              fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: isNext ? FontWeight.w800 : FontWeight.w700,
               color: isNext ? palette.accent : null,
             ),
           ),
+          const SizedBox(width: 10),
+          if (onToggle == null)
+            const SizedBox(width: 30)
+          else
+            GestureDetector(
+              onTap: onToggle,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: prayed
+                      ? palette.accent
+                      : palette.accent.withValues(alpha: 0.08),
+                  border: Border.all(
+                    color: prayed
+                        ? palette.accent
+                        : hint.withValues(alpha: 0.45),
+                    width: 1.4,
+                  ),
+                ),
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 17,
+                  color: prayed ? Colors.white : hint.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
 }
+
+class _DayArrow extends StatelessWidget {
+  const _DayArrow({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.12),
+        ),
+        child: Icon(icon, size: 13, color: Colors.white.withValues(alpha: 0.9)),
+      ),
+    );
+  }
+}
+
+class _HeaderStat extends StatelessWidget {
+  const _HeaderStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 9,
+                color: Colors.white.withValues(alpha: 0.7),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _countdown(Duration d) {
+  final h = d.inHours;
+  final m = d.inMinutes % 60;
+  if (h > 0) return '${toArabicDigits(h)} س ${toArabicDigits(m)} د';
+  return '${toArabicDigits(m)} دقيقة';
+}
+
+String _gregorian(DateTime d) =>
+    '${toArabicDigits(d.day)}/${toArabicDigits(d.month)}';

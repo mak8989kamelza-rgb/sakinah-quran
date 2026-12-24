@@ -25,6 +25,7 @@ class AppState extends ChangeNotifier {
       (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
       orElse: () => CalcMethod.egyptian,
     );
+    _loadPrayed();
     _umrahDone = (_prefs.getStringList(_kUmrahDone) ?? const [])
         .map(int.tryParse)
         .whereType<int>()
@@ -63,6 +64,7 @@ class AppState extends ChangeNotifier {
   static const _kAdhanScheduled = 'adhan_scheduled_count';
   static const _kWirdTarget = 'wird_target';
   static const _kUmrahDone = 'umrah_steps_done';
+  static const _kPrayed = 'prayed_prayers';
   static const _kWirdAyahs = 'wird_today_ayahs';
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
@@ -382,6 +384,64 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------- رمضان ----------
+  Map<String, Set<String>> _prayed = {};
+
+  static String dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  void _loadPrayed() {
+    final raw = _prefs.getString(_kPrayed);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      _prayed = decoded.map(
+        (day, list) => MapEntry(day, (list as List).map((e) => '$e').toSet()),
+      );
+    } catch (_) {
+      _prayed = {};
+    }
+  }
+
+  Set<String> prayedOn(DateTime day) =>
+      Set.unmodifiable(_prayed[dayKey(day)] ?? const <String>{});
+
+  bool isPrayed(DateTime day, String prayer) =>
+      (_prayed[dayKey(day)] ?? const <String>{}).contains(prayer);
+
+  Future<void> togglePrayed(DateTime day, String prayer) async {
+    final key = dayKey(day);
+    final set = _prayed[key] ?? <String>{};
+    if (!set.remove(prayer)) set.add(prayer);
+    if (set.isEmpty) {
+      _prayed.remove(key);
+    } else {
+      _prayed[key] = set;
+    }
+    await _prefs.setString(
+      _kPrayed,
+      jsonEncode(_prayed.map((k, v) => MapEntry(k, v.toList()))),
+    );
+    notifyListeners();
+  }
+
+  /// عدد الأيام المتتالية اللي اتعلّمت فيها الصلوات الخمس.
+  int get prayerStreak {
+    var streak = 0;
+    var day = DateTime.now();
+    for (var i = 0; i < 400; i++) {
+      final count = (_prayed[dayKey(day)] ?? const <String>{}).length;
+      if (count >= 5) {
+        streak++;
+      } else if (i == 0) {
+        // النهاردة لسه ممكن يكمل، منكسرش السلسلة
+      } else {
+        break;
+      }
+      day = day.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
   late Set<int> _umrahDone;
   Set<int> get umrahDone => Set.unmodifiable(_umrahDone);
 
