@@ -56,6 +56,8 @@ jobs:
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/sakinah-quran.apk
           cp build/app/outputs/bundle/release/app-release.aab build/app/outputs/bundle/release/sakinah-quran.aab
+          # نسخة باسم رقم الكوميت كمان · عشان اللينك الثابت مايتلمسش وقت البيلد
+          cp build/app/outputs/flutter-apk/sakinah-quran.apk "build/app/outputs/flutter-apk/sakinah-quran-${GITHUB_SHA::7}.apk"
           ls -lh build/app/outputs/flutter-apk/ build/app/outputs/bundle/release/
 
       - name: Verify signing certificate
@@ -67,6 +69,7 @@ jobs:
           name: sakinah-quran-build
           path: |
             build/app/outputs/flutter-apk/sakinah-quran.apk
+            build/app/outputs/flutter-apk/sakinah-quran-*.apk
             build/app/outputs/bundle/release/sakinah-quran.aab
 
       - name: Publish latest build
@@ -83,4 +86,5 @@ jobs:
             - `sakinah-quran.aab` — حزمة أندرويد للنشر على Google Play.
           files: |
             build/app/outputs/flutter-apk/sakinah-quran.apk
+            build/app/outputs/flutter-apk/sakinah-quran-*.apk
             build/app/outputs/bundle/release/sakinah-quran.aab
