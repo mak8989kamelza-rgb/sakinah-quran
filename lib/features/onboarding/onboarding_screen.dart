@@ -71,6 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       method: state.method,
       prayers: state.adhanPrayers,
       muezzinId: state.muezzinId,
+      prayerMuezzins: state.prayerMuezzins,
       offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);
@@ -102,7 +103,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: EdgeInsets.symmetric(horizontal: 22),
           child: Text(
             'أهلاً بك في سكينة 🌙',
-            style: TextStyle(fontFamily: 'Cairo', fontSize: 21, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         const Padding(
@@ -137,13 +142,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               final selected = city.id == state.cityId;
               return ListTile(
                 leading: Icon(
-                  selected ? Icons.radio_button_checked_rounded : Icons.place_outlined,
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.place_outlined,
                   color: selected ? AppColors.gold : Colors.grey,
                   size: 20,
                 ),
                 title: Text(city.name),
                 subtitle: (city.id == 'tahta' || city.id == 'sohag')
-                    ? const Text('الأقرب لك', style: TextStyle(fontSize: 10.5, color: AppColors.gold))
+                    ? const Text(
+                        'الأقرب لك',
+                        style: TextStyle(fontSize: 10.5, color: AppColors.gold),
+                      )
                     : null,
                 onTap: () async {
                   await state.setCity(city.id);
@@ -166,13 +176,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         const Text(
           'خطوة ٢ من ٢ — فعّل الأذان 🔔',
-          style: TextStyle(fontFamily: 'Cairo', fontSize: 20, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           'عشان تسمع الأذان في وقته بالظبط وانت مش فاتح التطبيق، محتاجين ٣ أذونات منك. '
           'المدينة المختارة: ${state.city.name}.',
-          style: const TextStyle(fontSize: 12.5, color: Colors.grey, height: 1.8),
+          style: const TextStyle(
+            fontSize: 12.5,
+            color: Colors.grey,
+            height: 1.8,
+          ),
         ),
         const SizedBox(height: 14),
         Card(
@@ -225,13 +243,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.warning_amber_rounded, color: Color(0xFFC62828), size: 20),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Color(0xFFC62828),
+                  size: 20,
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'تحذير: طول ما إذن الإشعارات أو المنبهات الدقيقة مقفول، الأذان مش هيضرب في وقته. '
                     'تقدر تفتحهم من إعدادات الموبايل ← التطبيقات ← سكينة ← الإشعارات / المنبهات والتذكيرات.',
-                    style: TextStyle(fontSize: 11.5, height: 1.8, color: Color(0xFFC62828)),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.8,
+                      color: Color(0xFFC62828),
+                    ),
                   ),
                 ),
               ],
@@ -239,7 +265,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
         const SizedBox(height: 18),
-        const Text('مفتاح كل صلاة:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+        const Text(
+          'مفتاح كل صلاة:',
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 6),
         Card(
           child: Column(
@@ -269,14 +298,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             foregroundColor: AppColors.deepGreen,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
-          child: const Text('تمام، فعّل الأذان وابدأ', style: TextStyle(fontWeight: FontWeight.w700)),
+          child: const Text(
+            'تمام، فعّل الأذان وابدأ',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
         TextButton(
           onPressed: () async {
             await state.setOnboarded(true);
             if (mounted) Navigator.of(context).pop();
           },
-          child: const Text('مش دلوقتي — هفعّله بعدين', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          child: const Text(
+            'مش دلوقتي — هفعّله بعدين',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
         ),
       ],
     );
@@ -306,8 +341,14 @@ class _PermissionRow extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontSize: 13.5)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
       trailing: granted
-          ? const Text('مسموح', style: TextStyle(fontSize: 11, color: AppColors.gold))
-          : const Text('مقفول', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          ? const Text(
+              'مسموح',
+              style: TextStyle(fontSize: 11, color: AppColors.gold),
+            )
+          : const Text(
+              'مقفول',
+              style: TextStyle(fontSize: 11, color: Colors.grey),
+            ),
     );
   }
 }

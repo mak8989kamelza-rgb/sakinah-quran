@@ -47,6 +47,7 @@ class AppState extends ChangeNotifier {
   static const _kAdhanEnabled = 'adhan_enabled';
   static const _kAdhanPrayers = 'adhan_prayers';
   static const _kMuezzin = 'adhan_muezzin';
+  static const _kPrayerMuezzins = 'adhan_prayer_muezzins';
   static const _kAdhanScheduled = 'adhan_scheduled_count';
   static const _kWirdTarget = 'wird_target';
   static const _kWirdAyahs = 'wird_today_ayahs';
@@ -326,6 +327,27 @@ class AppState extends ChangeNotifier {
   bool get adhanEnabled => _adhanEnabled;
   Set<Prayer> get adhanPrayers => Set.unmodifiable(_adhanPrayers);
   String get muezzinId => _muezzinId;
+
+  /// مؤذن كل صلاة على حدة (لو مفيش، بيستخدم المؤذن العام).
+  Map<Prayer, String> _prayerMuezzins = const {};
+  Map<Prayer, String> get prayerMuezzins => _prayerMuezzins;
+
+  String muezzinFor(Prayer prayer) => _prayerMuezzins[prayer] ?? _muezzinId;
+
+  Future<void> setPrayerMuezzin(Prayer prayer, String muezzinId) async {
+    _prayerMuezzins = {..._prayerMuezzins, prayer: muezzinId};
+    notifyListeners();
+    await _prefs.setString(
+      _kPrayerMuezzins,
+      jsonEncode({for (final e in _prayerMuezzins.entries) e.key.name: e.value}),
+    );
+  }
+
+  Future<void> clearPrayerMuezzins() async {
+    _prayerMuezzins = const {};
+    notifyListeners();
+    await _prefs.remove(_kPrayerMuezzins);
+  }
   int get adhanScheduledCount => _adhanScheduled;
 
   void _loadAdhanAndWird() {
@@ -338,6 +360,18 @@ class AppState extends ChangeNotifier {
           .toSet();
     }
     _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_1';
+    final prayerMuezzins = _prefs.getString(_kPrayerMuezzins);
+    if (prayerMuezzins != null) {
+      try {
+        final raw = jsonDecode(prayerMuezzins) as Map<String, dynamic>;
+        _prayerMuezzins = {
+          for (final e in raw.entries)
+            Prayer.values.firstWhere((p) => p.name == e.key): e.value as String,
+        };
+      } catch (_) {
+        _prayerMuezzins = const {};
+      }
+    }
     _adhanScheduled = _prefs.getInt(_kAdhanScheduled) ?? 0;
     _wirdTarget = _prefs.getInt(_kWirdTarget) ?? 20;
     _wirdStreak = _prefs.getInt(_kWirdStreak) ?? 0;

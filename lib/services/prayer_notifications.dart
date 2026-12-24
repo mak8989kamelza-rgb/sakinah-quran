@@ -9,15 +9,69 @@ import '../data/prayer_times.dart';
 
 /// مؤذن متاح للاختيار (ملفات صوتية بترخيص CC0 مدمجة في التطبيق).
 class Muezzin {
-  const Muezzin({required this.id, required this.name, required this.asset});
+  const Muezzin({
+    required this.id,
+    required this.name,
+    required this.asset,
+    required this.credit,
+    this.seconds,
+  });
 
   final String id;
   final String name;
-  final String asset; // اسم الملف في res/raw بدون الامتداد
+
+  /// اسم الملف في res/raw و assets/audio بدون الامتداد.
+  final String asset;
+
+  /// مصدر الصوت ورخصته.
+  final String credit;
+
+  final int? seconds;
+
+  String get durationLabel {
+    final s = seconds;
+    if (s == null) return '';
+    final m = s ~/ 60;
+    final r = s % 60;
+    return m == 0 ? '$r ث' : '$m:${r.toString().padLeft(2, '0')}';
+  }
 
   static const all = <Muezzin>[
-    Muezzin(id: 'adhan_1', name: 'أذان قصير (٤٢ ثانية)', asset: 'adhan_1'),
-    Muezzin(id: 'adhan_2', name: 'أذان كامل (دقيقة و٢٦ ثانية)', asset: 'adhan_2'),
+    Muezzin(
+      id: 'adhan_1',
+      name: 'أذان قصير',
+      asset: 'adhan_1',
+      credit: 'Aishatu98 · CC0',
+      seconds: 42,
+    ),
+    Muezzin(
+      id: 'adhan_2',
+      name: 'أذان متوسط',
+      asset: 'adhan_2',
+      credit: 'Aaqib Azeez · CC0',
+      seconds: 87,
+    ),
+    Muezzin(
+      id: 'adhan_maahur',
+      name: 'أذان مقام ماهور',
+      asset: 'adhan_maahur',
+      credit: 'Saeed Hatamzadeh · CC BY-SA 4.0',
+      seconds: 168,
+    ),
+    Muezzin(
+      id: 'adhan_haram',
+      name: 'أذان هادئ طويل',
+      asset: 'adhan_haram',
+      credit: 'Mahfoudou · CC BY-SA 4.0',
+      seconds: 210,
+    ),
+    Muezzin(
+      id: 'adhan_hassan',
+      name: 'أذان مسجد الحسن الثاني',
+      asset: 'adhan_hassan',
+      credit: 'Fraguando · CC BY-SA 4.0',
+      seconds: 176,
+    ),
   ];
 
   static Muezzin byId(String id) =>
@@ -30,7 +84,8 @@ class PrayerNotifications {
   static bool _initialized = false;
   static bool exactAllowed = true;
 
-  static const _channelId = 'adhan_channel';
+  /// لكل مؤذن قناة إشعارات بصوته — أندرويد ما بيسمحش بتغيير صوت القناة بعد إنشائها.
+  static String channelIdFor(Muezzin muezzin) => 'adhan_ch_${muezzin.id}';
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -113,8 +168,8 @@ class PrayerNotifications {
   static NotificationDetails _details(Muezzin muezzin) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        _channelId,
-        'الأذان',
+        channelIdFor(muezzin),
+        'أذان — ${muezzin.name}',
         channelDescription: 'أذان كل صلاة في وقتها بالظبط',
         importance: Importance.max,
         priority: Priority.high,
@@ -137,6 +192,7 @@ class PrayerNotifications {
     required CalcMethod method,
     required Set<Prayer> prayers,
     required String muezzinId,
+    Map<Prayer, String> prayerMuezzins = const {},
     Map<Prayer, int> offsets = const {},
     int days = 10,
   }) async {
@@ -144,8 +200,14 @@ class PrayerNotifications {
     await _plugin.cancelAll();
     if (prayers.isEmpty) return 0;
 
-    final muezzin = Muezzin.byId(muezzinId);
-    final details = _details(muezzin);
+    // لكل صلاة مؤذنها (ولو مفيش اختيار خاص، المؤذن العام).
+    final muezzinFor = <Prayer, Muezzin>{
+      for (final prayer in prayers)
+        prayer: Muezzin.byId(prayerMuezzins[prayer] ?? muezzinId),
+    };
+    final detailsFor = <String, NotificationDetails>{
+      for (final m in muezzinFor.values) m.id: _details(m),
+    };
     final mode = exactAllowed
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
@@ -167,7 +229,7 @@ class PrayerNotifications {
             title: 'حان وقت صلاة ${prayer.label}',
             body: 'الله أكبر، الله أكبر — ${city.name}',
             scheduledDate: when,
-            notificationDetails: details,
+            notificationDetails: detailsFor[muezzinFor[prayer]!.id]!,
             androidScheduleMode: mode,
             payload: 'prayer:${prayer.name}',
           );

@@ -22,6 +22,7 @@ import 'features/more/more_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
+import 'features/settings/muezzin_picker_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
 import 'features/wird/wird_screen.dart';
 import 'services/prayer_notifications.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
           method: state.method,
           prayers: state.adhanPrayers,
           muezzinId: state.muezzinId,
+          prayerMuezzins: state.prayerMuezzins,
           offsets: state.prayerOffsets,
         );
       }
@@ -58,13 +60,15 @@ Future<void> main() async {
 
   // لو التحقق طلّع تصحيح، نعيد جدولة الأذان على المواقيت المصححة.
   verification.then((ok) async {
-    if (!ok || kIsWeb || !state.adhanEnabled || state.prayerOffsets.isEmpty) return;
+    if (!ok || kIsWeb || !state.adhanEnabled || state.prayerOffsets.isEmpty)
+      return;
     try {
       await PrayerNotifications.scheduleAhead(
         city: state.city,
         method: state.method,
         prayers: state.adhanPrayers,
         muezzinId: state.muezzinId,
+        prayerMuezzins: state.prayerMuezzins,
         offsets: state.prayerOffsets,
       );
     } catch (e) {
@@ -127,6 +131,7 @@ class SakinahApp extends StatelessWidget {
               '/more': (_) => const MoreScreen(),
               '/themes': (_) => const ThemePickerScreen(),
               '/qibla': (_) => const QiblaScreen(),
+              '/muezzin': (_) => const MuezzinPickerScreen(),
               '/wird': (_) => const WirdScreen(),
               '/adhan': (_) => const AdhanSettingsScreen(),
             },

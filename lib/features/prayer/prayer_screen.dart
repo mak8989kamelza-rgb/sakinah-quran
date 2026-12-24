@@ -16,7 +16,11 @@ class PrayerScreen extends StatelessWidget {
     final city = state.city;
     final now = DateTime.now();
     final today = PrayerTimes.compute(
-        date: now, city: city, method: state.method, offsets: state.prayerOffsets);
+      date: now,
+      city: city,
+      method: state.method,
+      offsets: state.prayerOffsets,
+    );
     final next = today.nextPrayer(now, city);
     final palette = context.palette;
     const order = [
@@ -46,7 +50,11 @@ class PrayerScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.mosque_rounded, color: palette.accentSoft, size: 18),
+                    Icon(
+                      Icons.mosque_rounded,
+                      color: palette.accentSoft,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'الصلاة القادمة',
@@ -107,8 +115,13 @@ class PrayerScreen extends StatelessWidget {
                       for (final c in Cities.all)
                         DropdownMenuItem(
                           value: c.id,
-                          child: Text(c.name,
-                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                          child: Text(
+                            c.name,
+                            style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                     ],
                     onChanged: (value) {
@@ -120,6 +133,7 @@ class PrayerScreen extends StatelessWidget {
                             method: state.method,
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
+                            prayerMuezzins: state.prayerMuezzins,
                             offsets: state.prayerOffsets,
                           );
                         }
@@ -127,7 +141,10 @@ class PrayerScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                Divider(height: 22, color: palette.accent.withValues(alpha: 0.18)),
+                Divider(
+                  height: 22,
+                  color: palette.accent.withValues(alpha: 0.18),
+                ),
                 _Label(icon: Icons.calculate_rounded, text: 'طريقة الحساب'),
                 const SizedBox(height: 4),
                 DropdownButtonHideUnderline(
@@ -139,8 +156,13 @@ class PrayerScreen extends StatelessWidget {
                       for (final m in CalcMethod.values)
                         DropdownMenuItem(
                           value: m,
-                          child: Text(m.label,
-                              style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                          child: Text(
+                            m.label,
+                            style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                     ],
                     onChanged: (value) {
@@ -152,6 +174,7 @@ class PrayerScreen extends StatelessWidget {
                             method: state.method,
                             prayers: state.adhanPrayers,
                             muezzinId: state.muezzinId,
+                            prayerMuezzins: state.prayerMuezzins,
                             offsets: state.prayerOffsets,
                           );
                         }
@@ -181,7 +204,8 @@ class PrayerScreen extends StatelessWidget {
               child: _PrayerRow(
                 prayer: prayer,
                 time: PrayerTimes.formatTime(today.local(prayer, city)),
-                isNext: next.prayer == prayer && today.times[prayer]!.isAfter(now),
+                isNext:
+                    next.prayer == prayer && today.times[prayer]!.isAfter(now),
               ),
             ),
           const SizedBox(height: 12),
@@ -219,13 +243,21 @@ class _Label extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           text,
-          style: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600, fontSize: 12.5),
+          style: const TextStyle(
+            fontFamily: 'Cairo',
+            fontWeight: FontWeight.w600,
+            fontSize: 12.5,
+          ),
         ),
         const Spacer(),
         if (value != null)
           Text(
             value!,
-            style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: palette.accent),
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 11.5,
+              color: palette.accent,
+            ),
           ),
       ],
     );
@@ -233,7 +265,11 @@ class _Label extends StatelessWidget {
 }
 
 class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.prayer, required this.time, required this.isNext});
+  const _PrayerRow({
+    required this.prayer,
+    required this.time,
+    required this.isNext,
+  });
 
   final Prayer prayer;
   final String time;
@@ -244,11 +280,15 @@ class _PrayerRow extends StatelessWidget {
     final palette = context.palette;
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      color: isNext ? palette.accent.withValues(alpha: context.isDark ? 0.22 : 0.14) : null,
+      color: isNext
+          ? palette.accent.withValues(alpha: context.isDark ? 0.22 : 0.14)
+          : null,
       child: Row(
         children: [
           Icon(
-            isNext ? Icons.notifications_active_rounded : Icons.access_time_rounded,
+            isNext
+                ? Icons.notifications_active_rounded
+                : Icons.access_time_rounded,
             color: isNext ? palette.accent : Theme.of(context).hintColor,
             size: 18,
           ),

@@ -34,6 +34,7 @@ flutter:
     - assets/quran/quran.json
     - assets/data/adhkar.json
     - assets/data/asma.json
+    - assets/audio/
   fonts:
     - family: Cairo
       fonts:
