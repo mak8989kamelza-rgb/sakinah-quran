@@ -56,6 +56,11 @@ Future<void> main() async {
   if (!kIsWeb) {
     try {
       await PrayerNotifications.init();
+      await PrayerNotifications.scheduleAdhkarReminders(
+        enabled: state.adhkarReminder,
+        morningMinutes: state.adhkarMorning,
+        eveningMinutes: state.adhkarEvening,
+      );
       if (state.adhanEnabled) {
         // إعادة جدولة الأذان في كل تشغيل (الأندرويد بيمسح الجدولة بعد إعادة التشغيل أحيانًا).
         await PrayerNotifications.scheduleAhead(
@@ -65,6 +70,7 @@ Future<void> main() async {
           muezzinId: state.muezzinId,
           prayerMuezzins: state.prayerMuezzins,
           preAdhanMinutes: state.preAdhanMinutes,
+          fajrAlarm: state.fajrAlarm,
           offsets: state.prayerOffsets,
         );
       }
@@ -86,6 +92,7 @@ Future<void> main() async {
         muezzinId: state.muezzinId,
         prayerMuezzins: state.prayerMuezzins,
         preAdhanMinutes: state.preAdhanMinutes,
+        fajrAlarm: state.fajrAlarm,
         offsets: state.prayerOffsets,
       );
     } catch (e) {

@@ -59,6 +59,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       muezzinId: state.muezzinId,
       prayerMuezzins: state.prayerMuezzins,
       preAdhanMinutes: state.preAdhanMinutes,
+      fajrAlarm: state.fajrAlarm,
       offsets: state.prayerOffsets,
     );
     await state.setAdhanScheduledCount(count);
@@ -212,6 +213,103 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               ],
             ),
           ),
+          const SectionHeader('منبه الفجر والأذكار'),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: state.fajrAlarm,
+                  activeThumbColor: context.accent,
+                  title: const Text('منبه الفجر',
+                      style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+                  subtitle: const Text(
+                    'تنبيهات متكررة بعد الأذان (٥ و١٠ و٢٠ و٣٠ دقيقة) لحد ما تقوم',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  onChanged: (value) async {
+                    await state.setFajrAlarm(value);
+                    if (!context.mounted) return;
+                    await _reschedule(state);
+                  },
+                ),
+                SwitchListTile(
+                  value: state.adhkarReminder,
+                  activeThumbColor: context.accent,
+                  title: const Text('تذكير أذكار الصباح والمساء',
+                      style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+                  subtitle: Text(
+                    state.adhkarReminder
+                        ? '${_clockLabel(state.adhkarMorning)} و${_clockLabel(state.adhkarEvening)} كل يوم'
+                        : 'إشعار يومي في وقتين تختارهم',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  onChanged: (value) async {
+                    await state.setAdhkarReminder(value);
+                    await PrayerNotifications.scheduleAdhkarReminders(
+                      enabled: value,
+                      morningMinutes: state.adhkarMorning,
+                      eveningMinutes: state.adhkarEvening,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+                if (state.adhkarReminder)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: _toTimeOfDay(state.adhkarMorning),
+                              );
+                              if (picked == null) return;
+                              final minutes = picked.hour * 60 + picked.minute;
+                              await state.setAdhkarMorning(minutes);
+                              await PrayerNotifications.scheduleAdhkarReminders(
+                                enabled: true,
+                                morningMinutes: minutes,
+                                eveningMinutes: state.adhkarEvening,
+                              );
+                              if (mounted) setState(() {});
+                            },
+                            icon: const Icon(Icons.wb_sunny_rounded, size: 16),
+                            label: Text('الصباح ${_clockLabel(state.adhkarMorning)}',
+                                style: const TextStyle(fontSize: 11.5)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: context,
+                                initialTime: _toTimeOfDay(state.adhkarEvening),
+                              );
+                              if (picked == null) return;
+                              final minutes = picked.hour * 60 + picked.minute;
+                              await state.setAdhkarEvening(minutes);
+                              await PrayerNotifications.scheduleAdhkarReminders(
+                                enabled: true,
+                                morningMinutes: state.adhkarMorning,
+                                eveningMinutes: minutes,
+                              );
+                              if (mounted) setState(() {});
+                            },
+                            icon: const Icon(Icons.nightlight_round, size: 16),
+                            label: Text('المساء ${_clockLabel(state.adhkarEvening)}',
+                                style: const TextStyle(fontSize: 11.5)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
           const SectionHeader('تنبيه قبل الأذان'),
           Card(
             child: Padding(
@@ -321,6 +419,16 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       ),
     );
   }
+  String _clockLabel(int minutes) {
+    final h = (minutes ~/ 60) % 24;
+    final m = minutes % 60;
+    final suffix = h < 12 ? 'ص' : 'م';
+    final hour12 = h % 12 == 0 ? 12 : h % 12;
+    return '$hour12:${m.toString().padLeft(2, '0')} $suffix';
+  }
+
+  TimeOfDay _toTimeOfDay(int minutes) =>
+      TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60);
 }
 
 class _StatusRow extends StatelessWidget {

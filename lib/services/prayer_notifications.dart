@@ -175,6 +175,70 @@ class PrayerNotifications {
         ),
       );
 
+  static const _fajrAlarmChannelId = 'fajr_alarm_v1';
+
+  static NotificationDetails get _fajrAlarmDetails => const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _fajrAlarmChannelId,
+          'منبه الفجر',
+          channelDescription: 'تنبيهات متكررة بعد أذان الفجر لحد ما تقوم',
+          importance: Importance.max,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+          category: AndroidNotificationCategory.alarm,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          color: Color(0xFF0B3B2E),
+        ),
+      );
+
+  static const _adhkarChannelId = 'adhkar_reminder_v1';
+
+  static NotificationDetails get _adhkarDetails => const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _adhkarChannelId,
+          'تذكير الأذكار',
+          channelDescription: 'تذكير أذكار الصباح والمساء',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+          color: Color(0xFF0B3B2E),
+        ),
+      );
+
+  /// تذكير أذكار الصباح والمساء — إشعار يومي في وقتين يختارهم المستخدم.
+  /// [morningMinutes] و[eveningMinutes] دقايق من نص الليل.
+  static Future<void> scheduleAdhkarReminders({
+    required bool enabled,
+    required int morningMinutes,
+    required int eveningMinutes,
+  }) async {
+    await init();
+    await _plugin.cancel(id: 7001);
+    await _plugin.cancel(id: 7002);
+    if (!enabled) return;
+    final now = DateTime.now();
+    Future<void> daily(int id, int minutes, String title, String body) async {
+      final at = DateTime(now.year, now.month, now.day)
+          .add(Duration(minutes: minutes));
+      final first = at.isAfter(now) ? at : at.add(const Duration(days: 1));
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(first, tz.local),
+        notificationDetails: _adhkarDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+        payload: 'adhkar:reminder',
+      );
+    }
+
+    await daily(7001, morningMinutes, 'أذكار الصباح', 'ابدأ يومك بذكر الله');
+    await daily(7002, eveningMinutes, 'أذكار المساء', 'اختم يومك بذكر الله');
+  }
+
   static NotificationDetails _details(Muezzin muezzin) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -266,6 +330,7 @@ class PrayerNotifications {
     Map<Prayer, String> prayerMuezzins = const {},
     Map<Prayer, int> offsets = const {},
     int preAdhanMinutes = 0,
+    bool fajrAlarm = false,
     int days = 10,
   }) async {
     await init();

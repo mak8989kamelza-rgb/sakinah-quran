@@ -49,6 +49,10 @@ class AppState extends ChangeNotifier {
   static const _kMuezzin = 'adhan_muezzin';
   static const _kPrayerMuezzins = 'adhan_prayer_muezzins';
   static const _kPreAdhan = 'adhan_pre_minutes';
+  static const _kFajrAlarm = 'fajr_alarm';
+  static const _kAdhkarReminder = 'adhkar_reminder_enabled';
+  static const _kAdhkarMorning = 'adhkar_morning_minutes';
+  static const _kAdhkarEvening = 'adhkar_evening_minutes';
   static const _kAdhanScheduled = 'adhan_scheduled_count';
   static const _kWirdTarget = 'wird_target';
   static const _kWirdAyahs = 'wird_today_ayahs';
@@ -333,6 +337,42 @@ class AppState extends ChangeNotifier {
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
 
+  bool _fajrAlarm = false;
+  bool get fajrAlarm => _fajrAlarm;
+
+  Future<void> setFajrAlarm(bool value) async {
+    _fajrAlarm = value;
+    notifyListeners();
+    await _prefs.setBool(_kFajrAlarm, value);
+  }
+
+  bool _adhkarReminder = false;
+  bool get adhkarReminder => _adhkarReminder;
+
+  int _adhkarMorning = 390; // ٦:٣٠ ص
+  int get adhkarMorning => _adhkarMorning;
+
+  int _adhkarEvening = 1110; // ٦:٣٠ م
+  int get adhkarEvening => _adhkarEvening;
+
+  Future<void> setAdhkarReminder(bool value) async {
+    _adhkarReminder = value;
+    notifyListeners();
+    await _prefs.setBool(_kAdhkarReminder, value);
+  }
+
+  Future<void> setAdhkarMorning(int minutes) async {
+    _adhkarMorning = minutes;
+    notifyListeners();
+    await _prefs.setInt(_kAdhkarMorning, minutes);
+  }
+
+  Future<void> setAdhkarEvening(int minutes) async {
+    _adhkarEvening = minutes;
+    notifyListeners();
+    await _prefs.setInt(_kAdhkarEvening, minutes);
+  }
+
   Future<void> setPreAdhanMinutes(int minutes) async {
     _preAdhanMinutes = minutes < 0 ? 0 : minutes;
     notifyListeners();
@@ -372,6 +412,10 @@ class AppState extends ChangeNotifier {
     }
     _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_2';
     _preAdhanMinutes = _prefs.getInt(_kPreAdhan) ?? 0;
+    _fajrAlarm = _prefs.getBool(_kFajrAlarm) ?? false;
+    _adhkarReminder = _prefs.getBool(_kAdhkarReminder) ?? false;
+    _adhkarMorning = _prefs.getInt(_kAdhkarMorning) ?? 390;
+    _adhkarEvening = _prefs.getInt(_kAdhkarEvening) ?? 1110;
     final prayerMuezzins = _prefs.getString(_kPrayerMuezzins);
     if (prayerMuezzins != null) {
       try {
