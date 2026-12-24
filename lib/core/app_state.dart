@@ -58,6 +58,7 @@ class AppState extends ChangeNotifier {
   static const _kMethod = 'prayer_method';
   static const _kAdhkar = 'adhkar_progress';
   static const _kAdhkarDay = 'adhkar_progress_day';
+  static const _kAdhkarStart = 'adhkar_cycle_start';
   static const _kAdhanEnabled = 'adhan_enabled';
   static const _kAdhanPrayers = 'adhan_prayers';
   static const _kMuezzin = 'adhan_muezzin';
@@ -318,10 +319,16 @@ class AppState extends ChangeNotifier {
   // ---------- تقدّم الأذكار (عدّاد لكل ذكر، يتصفّر كل يوم) ----------
   final Map<String, int> _adhkarCounts = {};
 
+  /// العدّاد بيتصفّر بعد ٢٤ ساعة من أول فتح (زي سكون)، مش نص الليل.
+  static const adhkarCycle = Duration(hours: 24);
+
   void _loadAdhkarProgress() {
-    final day = _prefs.getString(_kAdhkarDay);
-    final today = DateTime.now().toIso8601String().substring(0, 10);
-    if (day != today) return; // يوم جديد: نبدأ من صفر
+    final startedAt = _prefs.getInt(_kAdhkarStart);
+    if (startedAt == null) return;
+    final age = DateTime.now().difference(
+      DateTime.fromMillisecondsSinceEpoch(startedAt),
+    );
+    if (age >= adhkarCycle) return; // خلصت الـ٢٤ ساعة: نبدأ من صفر
     final raw = _prefs.getString(_kAdhkar);
     if (raw == null) return;
     try {
@@ -332,7 +339,28 @@ class AppState extends ChangeNotifier {
 
   int adhkarCount(String dhikrId) => _adhkarCounts[dhikrId] ?? 0;
 
+  /// بداية الدورة الحالية للعدّادات (بتتجدد كل ٢٤ ساعة).
+  DateTime? get adhkarCycleStart {
+    final startedAt = _prefs.getInt(_kAdhkarStart);
+    return startedAt == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(startedAt);
+  }
+
   Future<int> adhkarTap(String dhikrId) async {
+    final startedAt = _prefs.getInt(_kAdhkarStart);
+    final expired = startedAt == null ||
+        DateTime.now().difference(
+              DateTime.fromMillisecondsSinceEpoch(startedAt),
+            ) >=
+            adhkarCycle;
+    if (expired) {
+      // دورة جديدة: نصّفر كل العدّادات ونبدأ من الآن.
+      _adhkarCounts.clear();
+      await _prefs.setString(_kAdhkar, jsonEncode(_adhkarCounts));
+      await _prefs.setInt(
+          _kAdhkarStart, DateTime.now().millisecondsSinceEpoch);
+    }
     final next = (_adhkarCounts[dhikrId] ?? 0) + 1;
     _adhkarCounts[dhikrId] = next;
     notifyListeners();
