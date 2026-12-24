@@ -23,6 +23,7 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/khatma/khatma_screen.dart';
 import 'features/ramadan/ramadan_screen.dart';
+import 'features/tafsir/tafsir_screen.dart';
 import 'features/umrah/umrah_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
 import 'features/settings/muezzin_picker_screen.dart';
@@ -169,6 +170,7 @@ class SakinahApp extends StatelessWidget {
               '/khatma': (_) => const KhatmaScreen(),
               '/ramadan': (_) => const RamadanScreen(),
               '/umrah': (_) => const UmrahScreen(),
+              '/tafsir': (_) => const TafsirScreen(),
             },
             onGenerateRoute: (settings) {
               final name = settings.name ?? '/';

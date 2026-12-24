@@ -14,6 +14,7 @@ import '../settings/adhan_settings_screen.dart';
 import '../settings/reciter_picker_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart';
+import '../tafsir/tafsir_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import '../umrah/umrah_screen.dart';
 import '../wird/wird_screen.dart';
@@ -43,6 +44,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: '${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
         icon: Icons.track_changes_rounded,
         screen: const WirdScreen(),
+      ),
+      (
+        title: 'التفسير الميسر',
+        subtitle: 'تفسير كل آية · أوفلاين',
+        icon: Icons.menu_book_rounded,
+        screen: const TafsirScreen(),
       ),
       (
         title: 'القرّاء',
