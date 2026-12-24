@@ -1,12 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../core/app_state.dart';
 import '../../core/theme.dart';
-
 import '../../widgets/common.dart';
+import '../../widgets/premium.dart';
 
 /// الورد اليومي وتقدّم الختمة.
 class WirdScreen extends StatelessWidget {
   const WirdScreen({super.key});
+
+  /// يفتح مؤقّت ورد بالدقايق، ولما يخلص بيسجّل الورد كامل.
+  void _startMinutesWird(BuildContext context, AppState state, int minutes) {
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _MinutesWirdDialog(minutes: minutes),
+    ).then((finished) async {
+      if (finished == true) {
+        await state.addWirdAyahs(state.wirdTarget);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +110,47 @@ class WirdScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SectionHeader('ورد بالدقايق'),
+            SoftCard(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'مش لازم عدد · اقرا بالوقت اللي عندك',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 11.5,
+                      color: Theme.of(context).hintColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final minutes in const [2, 5, 10])
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: OutlinedButton(
+                              onPressed: () => _startMinutesWird(
+                                  context, state, minutes),
+                              style: OutlinedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              child: Text(
+                                '${toArabicDigits(minutes)} دقايق',
+                                style: const TextStyle(
+                                    fontFamily: 'Cairo', fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             const SectionHeader('هدفك اليومي'),
             Card(
               child: Padding(
@@ -163,6 +220,95 @@ class WirdScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// مؤقّت ورد بالدقايق: عدّاد تنازلي بسيط، ولما يخلص بيرجّع true.
+class _MinutesWirdDialog extends StatefulWidget {
+  const _MinutesWirdDialog({required this.minutes});
+
+  final int minutes;
+
+  @override
+  State<_MinutesWirdDialog> createState() => _MinutesWirdDialogState();
+}
+
+class _MinutesWirdDialogState extends State<_MinutesWirdDialog> {
+  late int _remaining = widget.minutes * 60;
+  Timer? _timer;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _remaining--;
+        if (_remaining <= 0) {
+          _timer?.cancel();
+          _done = true;
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final minutes = _remaining ~/ 60;
+    final seconds = _remaining % 60;
+    return AlertDialog(
+      title: Text(
+        _done ? 'خلص وردك ✓' : 'اقرا لحد ما الوقت يخلص',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+            fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${toArabicDigits(minutes)}:${toArabicDigits(seconds.toString().padLeft(2, '0'))}',
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 40,
+              fontWeight: FontWeight.w800,
+              color: palette.accent,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _done
+                ? 'اتسجّل ورد النهاردة كامل'
+                : 'افتح المصحف واقرا من آخر موضع وقفت فيه',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 11,
+              height: 1.7,
+              color: Theme.of(context).hintColor,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_done),
+          child: Text(
+            _done ? 'تم' : 'خلصت بدري',
+            style: const TextStyle(fontFamily: 'Cairo'),
+          ),
+        ),
+      ],
     );
   }
 }
