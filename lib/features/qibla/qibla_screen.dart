@@ -80,10 +80,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 ),
                 Text(
                   '${bearing.toStringAsFixed(1)}° عن الشمال',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Cairo',
                     fontWeight: FontWeight.w700,
-                    color: AppColors.gold,
+                    color: context.palette.accent,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -98,14 +98,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           height: 290,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topRight,
                               end: Alignment.bottomLeft,
-                              colors: [AppColors.midGreen, AppColors.deepGreen],
+                              colors: [
+                                context.palette.primary,
+                                context.palette.deep,
+                              ],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.deepGreen.withValues(alpha: 0.3),
+                                color: context.palette.deep.withValues(alpha: 0.3),
                                 blurRadius: 26,
                                 offset: const Offset(0, 12),
                               ),
@@ -136,17 +139,21 @@ class _QiblaScreenState extends State<QiblaScreen> {
                             child: Column(
                               children: [
                                 const SizedBox(height: 18),
-                                const Icon(Icons.navigation_rounded,
-                                    size: 42, color: AppColors.softGold),
+                                Icon(Icons.navigation_rounded,
+                                    size: 42,
+                                    color: context.palette.accentSoft),
                                 const SizedBox(height: 4),
                                 Container(
                                   width: 3,
                                   height: 92,
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
+                                    gradient: LinearGradient(
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
-                                      colors: [AppColors.softGold, Colors.transparent],
+                                      colors: [
+                                        context.palette.accentSoft,
+                                        Colors.transparent,
+                                      ],
                                     ),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
@@ -158,12 +165,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         Container(
                           width: 62,
                           height: 62,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.gold,
+                            color: context.palette.accent,
                           ),
-                          child: const Icon(Icons.mosque_rounded,
-                              color: AppColors.deepGreen, size: 30),
+                          child: Icon(Icons.mosque_rounded,
+                              color: context.palette.deep, size: 30),
                         ),
                       ],
                     ),
@@ -207,7 +214,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       style: TextStyle(
                         fontFamily: 'Cairo',
                         fontSize: 11,
-                        color: AppColors.gold,
+                        color: context.palette.accent,
                       ),
                     ),
                   ),

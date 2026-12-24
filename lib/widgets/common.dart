@@ -38,14 +38,15 @@ class AppBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = context.palette;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: dark
-              ? [AppColors.deepGreen, const Color(0xFF0A231C)]
-              : [AppColors.cream, const Color(0xFFFDFBF3)],
+              ? [palette.darkBg, palette.darkCard]
+              : [palette.lightBg, palette.lightCard],
         ),
       ),
       child: child,

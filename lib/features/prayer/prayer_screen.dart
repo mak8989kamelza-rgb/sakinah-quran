@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme.dart';
 import '../../data/hijri.dart';
@@ -38,6 +39,44 @@ class _PrayerScreenState extends State<PrayerScreen> {
   void dispose() {
     _ticker?.cancel();
     super.dispose();
+  }
+
+  /// «وصّي أهلك»: ينسخ مواقيت اليوم كنص جاهز للواتساب.
+  Future<void> _shareToday(
+    PrayerTimes today,
+    City city,
+    AppState state,
+  ) async {
+    final buffer = StringBuffer()
+      ..writeln('مواقيت الصلاة · ${city.name}')
+      ..writeln(HijriDate.fromGregorian(DateTime.now()).format())
+      ..writeln();
+    for (final prayer in const [
+      Prayer.fajr,
+      Prayer.dhuhr,
+      Prayer.asr,
+      Prayer.maghrib,
+      Prayer.isha,
+    ]) {
+      final at = today.local(prayer, city);
+      final iqama = state.masjidOffset == 0
+          ? ''
+          : ' (المسجد ${PrayerTimes.formatTime(at.add(Duration(minutes: state.masjidOffset)))})';
+      buffer.writeln('${prayer.label}: ${PrayerTimes.formatTime(at)}$iqama');
+    }
+    buffer
+      ..writeln()
+      ..write('من تطبيق سكينة');
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 3),
+          content: Text('اتنسخت مواقيت اليوم · الصقها في واتساب'),
+        ),
+      );
   }
 
   /// إعداد مسجدي: اسم المسجد + فارق دقايق الإقامة عن الحساب.
@@ -175,6 +214,18 @@ class _PrayerScreenState extends State<PrayerScreen> {
       title: 'مواقيت الصلاة',
       subtitle: city.name,
       actions: [
+        GestureDetector(
+          onTap: () => _shareToday(today, city, state),
+          child: Container(
+            margin: const EdgeInsets.only(left: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            decoration: BoxDecoration(
+              color: palette.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(Icons.ios_share_rounded, size: 16, color: palette.accent),
+          ),
+        ),
         GestureDetector(
           onTap: () => _editMasjid(state),
           child: Container(
