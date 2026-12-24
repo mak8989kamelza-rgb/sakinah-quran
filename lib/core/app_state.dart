@@ -34,6 +34,11 @@ class AppState extends ChangeNotifier {
     _loadAdhkarProgress();
     _loadAdhanAndWird();
     _loadVerification();
+    _heroImageId = _prefs.getString(_kHeroImage) ?? 'haram';
+    _qiblaLocked = _prefs.getDouble(_kQiblaLock);
+    _loadQada();
+    _masjidName = _prefs.getString(_kMasjidName) ?? '';
+    _masjidOffset = _prefs.getInt(_kMasjidOffset) ?? 0;
     _silentEnabled = _prefs.getBool(_kSilentEnabled) ?? false;
     _silentDelay = _prefs.getInt(_kSilentDelay) ?? 5;
     _silentMinutes = _prefs.getInt(_kSilentMinutes) ?? 15;
@@ -73,6 +78,12 @@ class AppState extends ChangeNotifier {
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
   static const _kWirdLastDay = 'wird_last_complete_day';
+  static const _kHeroImage = 'hero_image';
+  static const _kQiblaLock = 'qibla_locked_heading';
+  static const _kQada = 'qada_counts';
+  static const _kQadaDone = 'qada_done';
+  static const _kMasjidName = 'masjid_name';
+  static const _kMasjidOffset = 'masjid_offset';
   static const _kSilentEnabled = 'silent_mode_enabled';
   static const _kSilentDelay = 'silent_delay_minutes';
   static const _kSilentMinutes = 'silent_minutes';
@@ -355,6 +366,119 @@ class AppState extends ChangeNotifier {
   /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
+
+  // ---------- الفوائت والقضاء ----------
+  final Map<String, int> _qada = {};
+  int _qadaDone = 0;
+
+  void _loadQada() {
+    final raw = _prefs.getString(_kQada);
+    if (raw != null) {
+      try {
+        final map = jsonDecode(raw) as Map<String, dynamic>;
+        _qada
+          ..clear()
+          ..addAll(map.map((k, v) => MapEntry(k, (v as num).toInt())));
+      } catch (_) {}
+    }
+    _qadaDone = _prefs.getInt(_kQadaDone) ?? 0;
+  }
+
+  int qadaFor(Prayer prayer) => _qada[prayer.name] ?? 0;
+
+  int get qadaTotal => _qada.values.fold(0, (a, b) => a + b);
+
+  int get qadaDone => _qadaDone;
+
+  Future<void> _saveQada() async {
+    await _prefs.setString(_kQada, jsonEncode(_qada));
+    await _prefs.setInt(_kQadaDone, _qadaDone);
+    notifyListeners();
+  }
+
+  Future<void> addQada(Prayer prayer, int delta) async {
+    final next = qadaFor(prayer) + delta;
+    if (next <= 0) {
+      _qada.remove(prayer.name);
+    } else {
+      _qada[prayer.name] = next;
+    }
+    await _saveQada();
+  }
+
+  /// قضيت واحدة من الصلاة دي: العدد ينقص وعدّاد القضاء يزيد.
+  Future<void> markQadaDone(Prayer prayer) async {
+    if (qadaFor(prayer) <= 0) return;
+    await addQada(prayer, -1);
+    _qadaDone++;
+    await _saveQada();
+  }
+
+  // ---------- تثبيت اتجاه القبلة ----------
+  double? _qiblaLocked;
+
+  /// اتجاه الموبايل وقت ما المستخدم ثبّته على السجادة (null = مش مثبّت).
+  double? get qiblaLocked => _qiblaLocked;
+
+  Future<void> setQiblaLocked(double? heading) async {
+    _qiblaLocked = heading;
+    notifyListeners();
+    if (heading == null) {
+      await _prefs.remove(_kQiblaLock);
+    } else {
+      await _prefs.setDouble(_kQiblaLock, heading);
+    }
+  }
+
+  // ---------- مسجدي (فارق دقايق المسجد) ----------
+  late String _masjidName;
+  late int _masjidOffset;
+
+  String get masjidName => _masjidName;
+
+  /// المسجد بيأخر (+)/يقدّم (−) كام دقيقة عن حساب التطبيق.
+  int get masjidOffset => _masjidOffset;
+
+  bool get hasMasjid => _masjidName.trim().isNotEmpty || _masjidOffset != 0;
+
+  Future<void> setMasjid({String? name, int? offset}) async {
+    if (name != null) {
+      _masjidName = name.trim();
+      await _prefs.setString(_kMasjidName, _masjidName);
+    }
+    if (offset != null) {
+      _masjidOffset = offset.clamp(-30, 30);
+      await _prefs.setInt(_kMasjidOffset, _masjidOffset);
+    }
+    notifyListeners();
+  }
+
+  /// وقت إقامة الصلاة في المسجد (لو محدد).
+  DateTime? masjidTimeFor(DateTime prayerTime) =>
+      _masjidOffset == 0 ? null : prayerTime.add(Duration(minutes: _masjidOffset));
+
+  // ---------- خلفية كارت الصلاة ----------
+  /// خلفيات كارت الصلاة: (المعرّف، الاسم، مسار الصورة أو null).
+  static const heroImages = <({String id, String name, String? asset})>[
+    (id: 'haram', name: 'المسجد الحرام', asset: 'assets/images/haram.webp'),
+    (id: 'mushaf', name: 'مصحف مفتوح', asset: 'assets/images/mushaf.webp'),
+    (id: 'pattern', name: 'زخرفة إسلامية', asset: 'assets/images/pattern.webp'),
+    (id: 'none', name: 'بدون صورة', asset: null),
+  ];
+
+  late String _heroImageId;
+  String get heroImageId => _heroImageId;
+
+  String? get heroImageAsset => heroImages
+      .firstWhere((h) => h.id == _heroImageId,
+          orElse: () => heroImages.first)
+      .asset;
+
+  Future<void> setHeroImage(String id) async {
+    _heroImageId = id;
+    notifyListeners();
+    await _prefs.setString(_kHeroImage, id);
+  }
 
   // ---------- الصامت التلقائي وقت الصلاة ----------
   late bool _silentEnabled;

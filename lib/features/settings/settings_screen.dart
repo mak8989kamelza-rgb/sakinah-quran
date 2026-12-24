@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_state.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
@@ -99,12 +100,97 @@ class SettingsScreen extends StatelessWidget {
                   size: 13, color: Theme.of(context).hintColor),
             ),
           ),
+          _SectionTitle('خلفية كارت الصلاة'),
+          SoftCard(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: Row(
+              children: [
+                for (final img in AppState.heroImages)
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => state.setHeroImage(img.id),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 46,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: state.heroImageId == img.id
+                                    ? palette.accent
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                              image: img.asset == null
+                                  ? null
+                                  : DecorationImage(
+                                      image: AssetImage(img.asset!),
+                                      fit: BoxFit.cover,
+                                    ),
+                              color: img.asset == null
+                                  ? palette.primary.withValues(alpha: 0.12)
+                                  : null,
+                            ),
+                            child: img.asset == null
+                                ? Icon(Icons.block_rounded,
+                                    size: 18,
+                                    color: Theme.of(context).hintColor)
+                                : null,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            img.name,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 9.5,
+                              color: state.heroImageId == img.id
+                                  ? palette.accent
+                                  : Theme.of(context).hintColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           _SectionTitle('عن التطبيق'),
           SoftCard(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Center(
+                  child: Column(
+                    children: [
+                      Icon(Icons.mosque_rounded, size: 34, color: palette.accent),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'محمد أحمد كامل',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'تطوير',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 10,
+                          letterSpacing: 3,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
                 const Text(
                   'سكينة · تطبيق إسلامي يعمل بالكامل بدون إنترنت: المصحف كاملًا، الأذكار، السبحة، '
                   'أسماء الله الحسنى، ومواقيت الصلاة. لا يوجد سيرفر ولا يتم إرسال أي بيانات.',

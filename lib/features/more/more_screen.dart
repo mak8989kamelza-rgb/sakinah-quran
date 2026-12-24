@@ -17,6 +17,7 @@ import '../shell/app_shell.dart';
 import '../tafsir/tafsir_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import '../umrah/umrah_screen.dart';
+import '../qada/qada_screen.dart';
 import '../wird/wird_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -38,6 +39,14 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'الفوائت والقضاء',
+        subtitle: state.qadaTotal == 0
+            ? 'مفيش فوائت مسجّلة'
+            : 'فاضل ${toArabicDigits(state.qadaTotal)} صلاة',
+        icon: Icons.event_repeat_rounded,
+        screen: const QadaScreen(),
       ),
       (
         title: 'الورد اليومي',

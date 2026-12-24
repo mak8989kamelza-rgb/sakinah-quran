@@ -40,6 +40,87 @@ class _PrayerScreenState extends State<PrayerScreen> {
     super.dispose();
   }
 
+  /// إعداد مسجدي: اسم المسجد + فارق دقايق الإقامة عن الحساب.
+  Future<void> _editMasjid(AppState state) async {
+    final controller = TextEditingController(text: state.masjidName);
+    var offset = state.masjidOffset;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('مسجدي',
+              style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: controller,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
+                decoration: const InputDecoration(
+                  labelText: 'اسم المسجد (اختياري)',
+                  hintText: 'مثال: مسجد الحارة',
+                  labelStyle: TextStyle(fontFamily: 'Cairo', fontSize: 12),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'الإقامة بتتأخر عن الحساب بـ',
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 12.5),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () => setDialog(() => offset--),
+                    icon: const Icon(Icons.remove_circle_outline_rounded),
+                  ),
+                  Text(
+                    offset == 0
+                        ? 'زي الحساب'
+                        : '${toArabicDigits(offset.abs())} دقيقة ${offset > 0 ? 'تأخير' : 'تقديم'}',
+                    style: const TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700),
+                  ),
+                  IconButton(
+                    onPressed: () => setDialog(() => offset++),
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                  ),
+                ],
+              ),
+              Text(
+                'المساجد بتختلف ٥–١٥ دقيقة عن الحساب الفلكي، وده اللي بيلخبط الناس.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 10,
+                  height: 1.6,
+                  color: Theme.of(ctx).hintColor,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('إلغاء', style: TextStyle(fontFamily: 'Cairo')),
+            ),
+            FilledButton(
+              onPressed: () {
+                state.setMasjid(name: controller.text, offset: offset);
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('حفظ', style: TextStyle(fontFamily: 'Cairo')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// يفتح/يقفل أذان صلاة واحدة من صف المواقيت نفسه.
   Future<void> _toggleAdhan(AppState state, Prayer prayer) async {
     final wasOn = state.adhanPrayers.contains(prayer);
@@ -94,6 +175,32 @@ class _PrayerScreenState extends State<PrayerScreen> {
       title: 'مواقيت الصلاة',
       subtitle: city.name,
       actions: [
+        GestureDetector(
+          onTap: () => _editMasjid(state),
+          child: Container(
+            margin: const EdgeInsets.only(left: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: palette.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.mosque_rounded, size: 15, color: palette.accent),
+                const SizedBox(width: 5),
+                Text(
+                  state.hasMasjid ? 'مسجدي' : 'حدّد مسجدك',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: palette.accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         GestureDetector(
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const MasjidBoardScreen()),
@@ -367,6 +474,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     next.prayer == prayer &&
                     today.times[prayer]!.isAfter(now),
                 prayed: state.isPrayed(day, prayer.name),
+                iqama: state.masjidOffset == 0 || prayer == Prayer.sunrise
+                    ? null
+                    : PrayerTimes.formatTime(
+                        today.local(prayer, city).add(
+                          Duration(minutes: state.masjidOffset),
+                        ),
+                      ),
                 adhanOn: prayer != Prayer.sunrise &&
                     state.adhanPrayers.contains(prayer),
                 adhanActive: state.adhanEnabled,
@@ -440,6 +554,7 @@ class _PrayerRow extends StatelessWidget {
     required this.time,
     required this.isNext,
     required this.prayed,
+    required this.iqama,
     required this.adhanOn,
     required this.adhanActive,
     required this.onToggleAdhan,
@@ -448,6 +563,9 @@ class _PrayerRow extends StatelessWidget {
 
   final Prayer prayer;
   final String time;
+
+  /// وقت الإقامة في المسجد (لو المستخدم حدّد فارق دقايق).
+  final String? iqama;
   final bool isNext;
   final bool prayed;
 
@@ -521,14 +639,29 @@ class _PrayerRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            time,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.w800 : FontWeight.w700,
-              color: isNext ? palette.accent : null,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                time,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 16,
+                  fontWeight: isNext ? FontWeight.w800 : FontWeight.w700,
+                  color: isNext ? palette.accent : null,
+                ),
+              ),
+              if (iqama != null)
+                Text(
+                  'المسجد $iqama',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: palette.accent.withValues(alpha: 0.9),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(width: 8),
           if (onToggleAdhan != null)

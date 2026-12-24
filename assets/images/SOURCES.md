@@ -6,3 +6,15 @@
 - الترخيص: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
 - التعديل: قصّ + تصغير + تحويل لـ WebP (جودة ٧٠) — الحجم النهائي ١٣٦ ك.ب.
 - النسبة: الصورة منشورة على ويكيميديا كومنز بنسبة المؤلف الأصلي (راجع صفحة الملف للمؤلف).
+
+## mushaf.webp — صفحة مصحف مخطوطة (البقرة)
+- المصدر: Wikimedia Commons — «Quran page - Al-Baqara Sura - Egyptian National Library.jpg»
+- الرابط: https://commons.wikimedia.org/wiki/File:Quran_page_-_Al-Baqara_Sura_-_Egyptian_National_Library.jpg
+- الترخيص: Public domain
+- التعديل: قصّ + تصغير + WebP.
+
+## pattern.webp — زخرفة إسلامية هندسية (بلاط)
+- المصدر: Wikimedia Commons — «Tiles on Islamic geometric patterns.jpg»
+- الرابط: https://commons.wikimedia.org/wiki/File:Tiles_on_Islamic_geometric_patterns.jpg
+- الترخيص: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
+- التعديل: قصّ + تصغير + WebP.

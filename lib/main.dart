@@ -13,6 +13,7 @@ import 'features/asma/asma_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/prayer/prayer_screen.dart';
+import 'features/qada/qada_screen.dart';
 import 'features/quran/favorites_screen.dart';
 import 'features/quran/quran_screen.dart';
 import 'features/quran/surah_screen.dart';
@@ -139,8 +140,9 @@ class SakinahApp extends StatelessWidget {
             title: 'سكينة',
             debugShowCheckedModeBanner: false,
             // مسار البداية (لأخذ لقطات شاشة لشاشة معينة؛ الافتراضي '/').
-            initialRoute: const String.fromEnvironment('SHOT_ROUTE',
-                defaultValue: '/'),
+            initialRoute: kIsWeb && Uri.base.fragment.length > 1
+                ? Uri.base.fragment
+                : const String.fromEnvironment('SHOT_ROUTE', defaultValue: '/'),
             theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
             darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
             // ثيم OLED أسود بالكامل · بيشتغل في الوضع الليلي بس.
@@ -172,6 +174,7 @@ class SakinahApp extends StatelessWidget {
               '/more': (_) => const MoreScreen(),
               '/themes': (_) => const ThemePickerScreen(),
               '/qibla': (_) => const QiblaScreen(),
+              '/qada': (_) => const QadaScreen(),
               '/muezzin': (_) => const MuezzinPickerScreen(),
               '/reciters': (_) => const ReciterPickerScreen(),
               '/wird': (_) => const WirdScreen(),

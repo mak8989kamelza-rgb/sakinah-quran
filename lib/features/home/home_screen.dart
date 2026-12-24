@@ -74,7 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _TopBar(now: _now, onSettings: () => _push(const MoreScreen())),
             const SizedBox(height: 12),
-            _PrayerHero(next: next, city: city, now: _now, today: today),
+            _PrayerHero(
+              next: next,
+              city: city,
+              now: _now,
+              today: today,
+              imageAsset: state.heroImageAsset,
+            ),
             const SizedBox(height: 14),
             if (lastRead != null) ...[
               _ContinueCard(
@@ -297,7 +303,10 @@ class _PrayerHero extends StatelessWidget {
     required this.city,
     required this.now,
     required this.today,
+    this.imageAsset,
   });
+
+  final String? imageAsset;
 
   final ({Prayer prayer, DateTime at}) next;
   final City city;
@@ -322,7 +331,7 @@ class _PrayerHero extends StatelessWidget {
     final ss = (diff.inSeconds % 60).toString().padLeft(2, '0');
 
     return BrandCard(
-      imageAsset: 'assets/images/haram.webp',
+      imageAsset: imageAsset,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

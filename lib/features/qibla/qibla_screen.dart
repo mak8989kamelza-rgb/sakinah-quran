@@ -33,11 +33,28 @@ class _QiblaScreenState extends State<QiblaScreen> {
     return (deg + 360) % 360;
   }
 
+  /// آخر قراءات البوصلة · بنوسطها عشان نقلل الاهتزاز.
+  final List<double> _recent = [];
+
+  double _smoothed(double heading) {
+    _recent.add(heading);
+    if (_recent.length > 24) _recent.removeAt(0);
+    var sinSum = 0.0;
+    var cosSum = 0.0;
+    for (final h in _recent) {
+      sinSum += math.sin(h * math.pi / 180);
+      cosSum += math.cos(h * math.pi / 180);
+    }
+    final avg = math.atan2(sinSum, cosSum) * 180 / math.pi;
+    return (avg + 360) % 360;
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context).state;
     final city = state.city;
     final bearing = _bearingFor(city);
+    final locked = state.qiblaLocked;
 
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: const Text('اتجاه القبلة')),
@@ -45,9 +62,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
         child: StreamBuilder<CompassEvent>(
           stream: FlutterCompass.events,
           builder: (context, snapshot) {
-            final heading = snapshot.data?.heading;
-            final hasCompass = heading != null;
-            final rotation = hasCompass ? (bearing - heading) : bearing;
+            final rawHeading = snapshot.data?.heading;
+            final hasCompass = rawHeading != null;
+            final heading =
+                hasCompass ? _smoothed(rawHeading) : null;
+            // لو المستخدم ثبّت الاتجاه، السهم بيتحرك بالنسبة للوضع المثبّت.
+            final rotation = locked != null
+                ? (bearing - locked)
+                : (hasCompass ? (bearing - heading!) : bearing);
 
             return Column(
               children: [
@@ -147,6 +169,48 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ),
                   ),
                 ),
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: hasCompass
+                                ? () => state.setQiblaLocked(
+                                    locked == null ? heading : null)
+                                : null,
+                            icon: Icon(
+                              locked == null
+                                  ? Icons.push_pin_rounded
+                                  : Icons.push_pin_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
+                              locked == null
+                                  ? (hasCompass
+                                      ? 'ثبّت الاتجاه على السجادة'
+                                      : 'التثبيت محتاج بوصلة الموبايل')
+                                  : 'إلغاء التثبيت',
+                              style: const TextStyle(
+                                  fontFamily: 'Cairo', fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (locked != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'الاتجاه متثبّت · حُطّ الموبايل على السجادة والسهم ثابت',
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 11,
+                        color: AppColors.gold,
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(28, 8, 28, 26),
                   child: Text(
