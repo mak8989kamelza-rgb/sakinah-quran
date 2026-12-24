@@ -20,6 +20,7 @@ import '../umrah/umrah_screen.dart';
 import '../qada/qada_screen.dart';
 import '../travel/travel_screen.dart';
 import '../jumuah/jumuah_screen.dart';
+import '../family/family_tasbih_screen.dart';
 import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
 
@@ -42,6 +43,14 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'سبحة العائلة',
+        subtitle: state.familyTotal == 0
+            ? 'تسبيح جماعي على جهاز واحد'
+            : 'مجموع البيت ${toArabicDigits(state.familyTotal)}',
+        icon: Icons.groups_rounded,
+        screen: const FamilyTasbihScreen(),
       ),
       (
         title: 'الجمعة',

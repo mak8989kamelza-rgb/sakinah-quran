@@ -80,6 +80,7 @@ class AppState extends ChangeNotifier {
   static const _kWirdStreak = 'wird_streak';
   static const _kWirdLastDay = 'wird_last_complete_day';
   static const _kWirdHistory = 'wird_history';
+  static const _kFamily = 'family_counters';
   static const _kKhutbahLog = 'khutbah_log';
   static const _kFridayReminder = 'friday_reminder_minutes';
   static const _kHeroImage = 'hero_image';
@@ -397,6 +398,53 @@ class AppState extends ChangeNotifier {
   /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
+
+  // ---------- سبحة العائلة ----------
+  final Map<String, int> _family = {};
+
+  Map<String, int> get familyCounters => Map.unmodifiable(_family);
+
+  int get familyTotal => _family.values.fold(0, (a, b) => a + b);
+
+  void _loadFamily() {
+    final raw = _prefs.getString(_kFamily);
+    if (raw == null) return;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      _family
+        ..clear()
+        ..addAll(map.map((k, v) => MapEntry(k, (v as num).toInt())));
+    } catch (_) {}
+  }
+
+  Future<void> _saveFamily() async {
+    await _prefs.setString(_kFamily, jsonEncode(_family));
+    notifyListeners();
+  }
+
+  Future<void> addFamilyMember(String name) async {
+    final clean = name.trim();
+    if (clean.isEmpty) return;
+    _family.putIfAbsent(clean, () => 0);
+    await _saveFamily();
+  }
+
+  Future<void> removeFamilyMember(String name) async {
+    _family.remove(name);
+    await _saveFamily();
+  }
+
+  Future<void> familyTap(String name) async {
+    _family[name] = (_family[name] ?? 0) + 1;
+    await _saveFamily();
+  }
+
+  Future<void> resetFamily() async {
+    for (final key in _family.keys.toList()) {
+      _family[key] = 0;
+    }
+    await _saveFamily();
+  }
 
   // ---------- الجمعة: سجل الخطب وتذكير ----------
   Set<String> _khutbahLog = {};
@@ -812,6 +860,7 @@ class AppState extends ChangeNotifier {
     _wirdStreak = _prefs.getInt(_kWirdStreak) ?? 0;
     _loadWirdHistory();
     _khutbahLog = (_prefs.getStringList(_kKhutbahLog) ?? const []).toSet();
+    _loadFamily();
     _fridayReminderMinutes = _prefs.getInt(_kFridayReminder) ?? 60;
     final savedDay = _prefs.getString(_kWirdDay);
     _todayWirdAyahs =
