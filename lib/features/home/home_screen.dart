@@ -430,26 +430,35 @@ class _AyahOfDay extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: context.cardColor,
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [context.palette.primary, context.palette.deep],
+            ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: context.accent.withValues(alpha: 0.18)),
+            border: Border.all(
+              color: context.palette.accent.withValues(alpha: 0.32),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(Icons.auto_stories_rounded, size: 16, color: context.accent),
+                  Icon(Icons.auto_stories_rounded,
+                      size: 16, color: context.palette.accentSoft),
                   const SizedBox(width: 6),
                   Text('آية اليوم',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: context.accent,
+                        color: context.palette.accentSoft,
                       )),
                   const Spacer(),
                   Text('$surahName • ${toArabicDigits(ayah)}',
-                      style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor)),
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color: Colors.white.withValues(alpha: 0.62))),
                 ],
               ),
               const SizedBox(height: 10),
@@ -463,6 +472,7 @@ class _AyahOfDay extends StatelessWidget {
                   fontFamily: 'AmiriQuran',
                   fontSize: 31,
                   height: 1.7,
+                  color: Colors.white,
                 ),
                 strutStyle: const StrutStyle(
                   fontFamily: 'AmiriQuran',
