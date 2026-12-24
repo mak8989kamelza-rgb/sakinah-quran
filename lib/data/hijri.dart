@@ -1,4 +1,7 @@
-/// تحويل التاريخ الميلادي إلى هجري (تقويم أم القرى التقريبي/الحساب الكويتي).
+import 'package:flutter/material.dart';
+import 'package:hijri/hijri_calendar.dart';
+
+/// تحويل التاريخ الميلادي إلى هجري بتقويم أم القرى (جدول معتمد، دقة يوم بيوم).
 class HijriDate {
   const HijriDate(this.year, this.month, this.day);
 
@@ -6,58 +9,34 @@ class HijriDate {
   final int month;
   final int day;
 
-  static const months = [
-    'محرم',
-    'صفر',
-    'ربيع الأول',
-    'ربيع الآخر',
-    'جمادى الأولى',
-    'جمادى الآخرة',
-    'رجب',
-    'شعبان',
-    'رمضان',
-    'شوال',
-    'ذو القعدة',
-    'ذو الحجة',
+  /// يُستدعى مرة واحدة عند بدء التطبيق.
+  static void init() {
+    HijriCalendar.language = 'ar';
+  }
+
+  factory HijriDate.fromGregorian(DateTime date) {
+    final h = HijriCalendar.fromDate(date);
+    return HijriDate(h.hYear, h.hMonth, h.hDay);
+  }
+
+  static const _months = [
+    'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى',
+    'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
   ];
 
-  String get monthName => months[(month - 1).clamp(0, 11)];
+  static String monthNameOf(int month) =>
+      _months[(month - 1).clamp(0, 11)];
 
-  String format() => '$day $monthName $year هـ';
+  String get monthName => monthNameOf(month);
 
-  /// الخوارزمية الكويتية (دقة ±يوم في بعض الشهور).
-  factory HijriDate.fromGregorian(DateTime date) {
-    var day = date.day;
-    var month = date.month;
-    var year = date.year;
-
-    var m = month;
-    var y = year;
-    if (m < 3) {
-      y -= 1;
-      m += 12;
-    }
-    final a = (y / 100).floor();
-    final b = 2 - a + (a / 4).floor();
-    var jd = (365.25 * (y + 4716)).floor() +
-        (30.6001 * (m + 1)).floor() +
-        day +
-        b -
-        1524;
-
-    final l0 = jd - 1948440 + 10632;
-    final n = ((l0 - 1) / 10631).floor();
-    var l = l0 - 10631 * n + 354;
-    final j = (((10985 - l) / 5316).floor()) * ((50 * l) / 17719).floor() +
-        ((l / 5670).floor()) * ((43 * l) / 15238).floor();
-    l = l -
-        ((30 - j) / 15).floor() * ((17719 * j) / 50).floor() -
-        ((j / 16).floor()) * ((15238 * j) / 43).floor() +
-        29;
-    final hMonth = ((24 * l) / 709).floor();
-    final hDay = l - ((709 * hMonth) / 24).floor();
-    final hYear = 30 * n + j - 30;
-
-    return HijriDate(hYear, hMonth, hDay);
+  /// «١٤ رجب ١٤٤٨ هـ» بأرقام عربية.
+  String format({bool withSuffix = true}) {
+    const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    String ar(int n) => n
+        .toString()
+        .split('')
+        .map((c) => eastern[int.tryParse(c) ?? 0])
+        .join();
+    return '${ar(day)} $monthName ${ar(year)}${withSuffix ? ' هـ' : ''}';
   }
 }

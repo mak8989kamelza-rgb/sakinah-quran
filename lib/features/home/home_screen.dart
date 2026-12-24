@@ -9,14 +9,42 @@ import '../asma/asma_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../quran/favorites_screen.dart';
 import '../qibla/qibla_screen.dart';
+import '../settings/city_picker.dart';
 import '../quran/quran_screen.dart';
 import '../wird/wird_screen.dart';
 import '../quran/surah_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskCity());
+  }
+
+  /// أول تشغيل: نسأل عن المدينة بدل ما نفترض القاهرة.
+  Future<void> _maybeAskCity() async {
+    final state = AppScope.of(context).state;
+    if (state.cityChosen) return;
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: false,
+      backgroundColor: Theme.of(context).cardTheme.color,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const CityPickerSheet(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +60,23 @@ class HomeScreen extends StatelessWidget {
       body: AppBackground(
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 28),
+            padding: const EdgeInsets.only(bottom: 118),
             children: [
-              _Header(next: next, city: city, now: now),
+              _Header(
+                next: next,
+                city: city,
+                now: now,
+                onSettings: () => _push(context, const SettingsScreen()),
+                onCity: () => showModalBottomSheet<bool>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Theme.of(context).cardTheme.color,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                  ),
+                  builder: (_) => const CityPickerSheet(),
+                ),
+              ),
               if (lastRead != null) _ContinueReading(surah: lastRead.surah, ayah: lastRead.ayah),
               const SectionHeader('الأقسام'),
               Padding(
@@ -113,13 +155,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _push(context, const SettingsScreen()),
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.deepGreen,
-        tooltip: 'الإعدادات',
-        child: const Icon(Icons.settings_rounded),
-      ),
     );
   }
 
@@ -129,11 +164,19 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.next, required this.city, required this.now});
+  const _Header({
+    required this.next,
+    required this.city,
+    required this.now,
+    required this.onSettings,
+    required this.onCity,
+  });
 
   final ({Prayer prayer, DateTime at}) next;
   final City city;
   final DateTime now;
+  final VoidCallback onSettings;
+  final VoidCallback onCity;
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +226,18 @@ class _Header extends StatelessWidget {
                 HijriDate.fromGregorian(now).format(),
                 style: const TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 12,
+                  fontSize: 11.5,
                   color: Colors.white70,
+                ),
+              ),
+              const SizedBox(width: 6),
+              InkWell(
+                onTap: onSettings,
+                borderRadius: BorderRadius.circular(20),
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.settings_rounded,
+                      color: AppColors.softGold, size: 20),
                 ),
               ),
             ],
@@ -225,9 +278,18 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Text(
-                city.name,
-                style: const TextStyle(fontSize: 11, color: Colors.white54),
+              InkWell(
+                onTap: onCity,
+                child: Row(
+                  children: [
+                    Text(
+                      city.name,
+                      style: const TextStyle(fontSize: 11, color: Colors.white54),
+                    ),
+                    const Icon(Icons.expand_more_rounded,
+                        size: 14, color: Colors.white54),
+                  ],
+                ),
               ),
               const SizedBox(width: 10),
               Text(

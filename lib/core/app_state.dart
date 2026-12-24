@@ -16,7 +16,8 @@ class AppState extends ChangeNotifier {
     _tasbihCount = _prefs.getInt(_kTasbihCount) ?? 0;
     _tasbihTarget = _prefs.getInt(_kTasbihTarget) ?? 33;
     _tasbihDhikr = _prefs.getString(_kTasbihDhikr) ?? 'سبحان الله';
-    _cityId = _prefs.getString(_kCity) ?? 'cairo';
+    _cityId = _prefs.getString(_kCity) ?? 'tahta';
+    _cityChosen = _prefs.getBool(_kCityChosen) ?? false;
     _method = CalcMethod.values.firstWhere(
       (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
       orElse: () => CalcMethod.egyptian,
@@ -33,6 +34,7 @@ class AppState extends ChangeNotifier {
   static const _kTasbihTarget = 'tasbih_target';
   static const _kTasbihDhikr = 'tasbih_dhikr';
   static const _kCity = 'prayer_city';
+  static const _kCityChosen = 'city_chosen';
   static const _kMethod = 'prayer_method';
   static const _kAdhkar = 'adhkar_progress';
   static const _kAdhkarDay = 'adhkar_progress_day';
@@ -150,6 +152,15 @@ class AppState extends ChangeNotifier {
   String get cityId => _cityId;
   CalcMethod get method => _method;
   City get city => Cities.byId(_cityId);
+
+  bool _cityChosen = false;
+  bool get cityChosen => _cityChosen;
+
+  Future<void> setCityChosen(bool value) async {
+    _cityChosen = value;
+    notifyListeners();
+    await _prefs.setBool(_kCityChosen, value);
+  }
 
   Future<void> setCity(String id) async {
     _cityId = id;

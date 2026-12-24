@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/app_state.dart';
 import 'core/theme.dart';
 import 'data/adhkar_repository.dart';
+import 'data/hijri.dart';
 import 'data/models.dart';
 import 'data/quran_repository.dart';
 import 'features/adhkar/adhkar_screen.dart';
@@ -24,6 +25,7 @@ import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  HijriDate.init();
   final state = await AppState.load();
   final quran = QuranRepository();
   await quran.load();
