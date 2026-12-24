@@ -29,7 +29,7 @@ class SakinahWordmark extends StatelessWidget {
         fontFamily: 'Amiri',
         fontWeight: FontWeight.w700,
         fontSize: size,
-        height: 1.0,
+        height: 1.32,
         letterSpacing: 0.5,
         color: gold ? Colors.white : (color ?? Theme.of(context).colorScheme.onSurface),
       ),

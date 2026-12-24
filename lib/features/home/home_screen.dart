@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 26),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
           children: [
             _TopBar(now: _now, onSettings: () => _push(const MoreScreen())),
             const SizedBox(height: 12),
@@ -190,7 +190,7 @@ class _TopBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SakinahWordmark(size: 34),
+              const SakinahWordmark(size: 33),
               const SizedBox(height: 3),
               Row(
                 children: [
