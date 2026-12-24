@@ -7,6 +7,7 @@ import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 import '../../core/app_state.dart';
+import '../masjid/masjid_board_screen.dart';
 
 class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
@@ -46,6 +47,35 @@ class _PrayerScreenState extends State<PrayerScreen> {
     return PremiumPage(
       title: 'مواقيت الصلاة',
       subtitle: city.name,
+      actions: [
+        GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MasjidBoardScreen()),
+          ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: palette.accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.mosque_rounded, size: 15, color: palette.accent),
+                const SizedBox(width: 5),
+                Text(
+                  'لوحة المسجد',
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: palette.accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 26),
         children: [

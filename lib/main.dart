@@ -22,6 +22,7 @@ import 'features/more/more_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/khatma/khatma_screen.dart';
+import 'features/masjid/masjid_board_screen.dart';
 import 'features/ramadan/ramadan_screen.dart';
 import 'features/tafsir/tafsir_screen.dart';
 import 'features/umrah/umrah_screen.dart';
@@ -156,6 +157,7 @@ class SakinahApp extends StatelessWidget {
               '/adhkar': (_) => const AdhkarScreen(),
               '/tasbih': (_) => const TasbihScreen(),
               '/prayer': (_) => const PrayerScreen(),
+              '/masjid': (_) => const MasjidBoardScreen(),
               '/asma': (_) => const AsmaScreen(),
               '/favorites': (_) => const FavoritesScreen(),
               '/settings': (_) => const SettingsScreen(),
