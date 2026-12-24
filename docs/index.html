@@ -297,7 +297,7 @@
         <li>مجاني</li>
       </ul>
       <div class="cta-row" id="download">
-        <a class="btn btn-gold cta-main" href="https://github.com/mak8989kamelza-rgb/sakinah-quran/releases/download/latest/sakinah-quran.apk" rel="noopener">
+        <a class="btn btn-gold cta-main" href="https://mak8989kamelza-rgb.github.io/sakinah-quran/sakinah.apk" rel="noopener">
           <svg class="i" style="width:20px;height:20px"><use href="#i-download"/></svg>
           تحميل التطبيق (APK)
         </a>
@@ -305,9 +305,9 @@
       </div>
       <div class="meta">
         <span>الإصدار <b>1.0.0</b></span>
-        <span>الحجم <b data-app-size>49.8 م.ب</b></span>
+        <span>الحجم <b>49.8 م.ب</b></span>
         <span>أندرويد <b>7.0 أو أحدث</b></span>
-        <span>آخر تحديث <b data-app-updated>22 ديسمبر 2026</b></span>
+        <span>آخر تحديث <b>22 ديسمبر 2026</b></span>
       </div>
     </div>
     <div class="hero-phone">
@@ -349,8 +349,8 @@
       <div class="info-grid">
         <dl class="info-row"><dt>الاسم</dt><dd>سكينة</dd></dl>
         <dl class="info-row"><dt>الإصدار</dt><dd>1.0.0</dd></dl>
-        <dl class="info-row"><dt>الحجم</dt><dd data-app-size>49.8 م.ب</dd></dl>
-        <dl class="info-row"><dt>آخر تحديث</dt><dd data-app-updated>22 ديسمبر 2026</dd></dl>
+        <dl class="info-row"><dt>الحجم</dt><dd>49.8 م.ب</dd></dl>
+        <dl class="info-row"><dt>آخر تحديث</dt><dd>22 ديسمبر 2026</dd></dl>
         <dl class="info-row"><dt>الفئة</dt><dd>إسلاميات</dd></dl>
         <dl class="info-row"><dt>اللغة</dt><dd>العربية</dd></dl>
         <dl class="info-row"><dt>متطلبات التشغيل</dt><dd>أندرويد 7.0 أو أحدث</dd></dl>
@@ -540,22 +540,6 @@
     });
   });
 
-  // live release info (falls back silently to the values in the markup)
-  var api = 'https://api.github.com/repos/mak8989kamelza-rgb/sakinah-quran/releases/tags/latest';
-  fetch(api, {headers:{'Accept':'application/vnd.github+json'}}).then(function(r){ return r.ok ? r.json() : null; }).then(function(rel){
-    if(!rel) return;
-    var apk = (rel.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
-    if(apk && apk.size){
-      var mb = (apk.size / 1048576).toFixed(1);
-      document.querySelectorAll('[data-app-size]').forEach(function(el){ el.textContent = mb + ' م.ب'; });
-    }
-    var d = new Date((apk && apk.updated_at) || rel.published_at || rel.created_at);
-    if(!isNaN(d)){
-      var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      var txt = d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-      document.querySelectorAll('[data-app-updated]').forEach(function(el){ el.textContent = txt; });
-    }
-  }).catch(function(){});
 })();
 </script>
 </body>
