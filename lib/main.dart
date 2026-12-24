@@ -26,6 +26,7 @@ import 'features/ramadan/ramadan_screen.dart';
 import 'features/umrah/umrah_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
 import 'features/settings/muezzin_picker_screen.dart';
+import 'features/settings/reciter_picker_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
 import 'features/wird/wird_screen.dart';
 import 'services/prayer_notifications.dart';
@@ -162,6 +163,7 @@ class SakinahApp extends StatelessWidget {
               '/themes': (_) => const ThemePickerScreen(),
               '/qibla': (_) => const QiblaScreen(),
               '/muezzin': (_) => const MuezzinPickerScreen(),
+              '/reciters': (_) => const ReciterPickerScreen(),
               '/wird': (_) => const WirdScreen(),
               '/adhan': (_) => const AdhanSettingsScreen(),
               '/khatma': (_) => const KhatmaScreen(),

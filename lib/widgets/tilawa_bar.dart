@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../features/settings/reciter_picker_screen.dart';
 import '../services/tilawa_service.dart';
 import 'common.dart';
 
@@ -19,6 +20,7 @@ class _TilawaBarState extends State<TilawaBar> {
   final _service = TilawaService.instance;
   bool? _downloaded;
   int? _size;
+  int? _remoteSize;
 
   @override
   void initState() {
@@ -40,10 +42,12 @@ class _TilawaBarState extends State<TilawaBar> {
   Future<void> _refresh() async {
     final downloaded = await _service.isDownloaded(widget.surahNumber);
     final size = downloaded ? await _service.downloadedSize(widget.surahNumber) : null;
+    final remote = downloaded ? null : await _service.remoteSize(widget.surahNumber);
     if (!mounted) return;
     setState(() {
       _downloaded = downloaded;
       _size = size;
+      _remoteSize = remote;
     });
   }
 
@@ -61,50 +65,10 @@ class _TilawaBarState extends State<TilawaBar> {
   }
 
   Future<void> _pickReciter(BuildContext context) async {
-    final palette = context.palette;
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        margin: const EdgeInsets.all(12),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: context.cardColor,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: palette.accent.withValues(alpha: 0.2)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 6, 18, 6),
-              child: Text('اختار القارئ',
-                  style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
-            ),
-            for (final r in Reciter.all)
-              ListTile(
-                dense: true,
-                title: Text(r.name, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
-                trailing: _service.reciter.id == r.id
-                    ? Icon(Icons.check_circle_rounded, color: palette.accent, size: 18)
-                    : null,
-                onTap: () async {
-                  await _service.setReciter(r.id);
-                  if (context.mounted) Navigator.of(context).pop();
-                  await _refresh();
-                },
-              ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 4, 18, 8),
-              child: Text(
-                'كل قارئ بيتنزّل في مجلد منفصل · التنزيلات بتفضل محفوظة.',
-                style: TextStyle(fontFamily: 'Cairo', fontSize: 10),
-              ),
-            ),
-          ],
-        ),
-      ),
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ReciterPickerScreen()),
     );
+    await _refresh();
   }
 
   @override
@@ -304,7 +268,8 @@ class _TilawaBarState extends State<TilawaBar> {
                         GestureDetector(
                           onTap: () => _pickReciter(context),
                           child: Text(
-                          'تنزيل مرة واحدة (${_service.reciter.name.split('(').first.trim()}) وتشتغل بدون نت',
+                          '${_service.reciter.name}'
+                          '${_remoteSize != null ? ' · الحجم ${_mb(_remoteSize!)}' : ''}',
                           style: TextStyle(
                             fontFamily: 'Cairo',
                             fontSize: 10,

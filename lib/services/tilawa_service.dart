@@ -22,13 +22,78 @@ class Reciter {
   static const all = <Reciter>[
     Reciter(
       id: 'husary',
-      name: 'محمود خليل الحصري (مرتّل)',
+      name: 'محمود خليل الحصري',
       baseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/',
     ),
     Reciter(
       id: 'minshawi',
-      name: 'محمد صديق المنشاوي (مرتّل)',
+      name: 'محمد صديق المنشاوي',
       baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/',
+    ),
+    Reciter(
+      id: 'abdulbasit',
+      name: 'عبد الباسط عبد الصمد',
+      baseUrl: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/',
+    ),
+    Reciter(
+      id: 'sudais',
+      name: 'عبد الرحمن السديس',
+      baseUrl: 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/',
+    ),
+    Reciter(
+      id: 'shuraim',
+      name: 'سعود الشريم',
+      baseUrl: 'https://cdn.mp3quran.net/audio/saud-shuraim/r1/',
+    ),
+    Reciter(
+      id: 'muaiqly',
+      name: 'ماهر المعيقلي',
+      baseUrl: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/',
+    ),
+    Reciter(
+      id: 'hudhaifi',
+      name: 'علي الحذيفي',
+      baseUrl: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/',
+    ),
+    Reciter(
+      id: 'shatri',
+      name: 'أبو بكر الشاطري',
+      baseUrl: 'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/',
+    ),
+    Reciter(
+      id: 'ajmi',
+      name: 'أحمد العجمي',
+      baseUrl: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/',
+    ),
+    Reciter(
+      id: 'yasser',
+      name: 'ياسر الدوسري',
+      baseUrl: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',
+    ),
+    Reciter(
+      id: 'ghamdi',
+      name: 'سعد الغامدي',
+      baseUrl: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/',
+    ),
+    Reciter(
+      id: 'juhani',
+      name: 'عبد الله الجهني',
+      baseUrl: 'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/',
+    ),
+    Reciter(
+      id: 'tablawi',
+      name: 'محمد الطبلاوي',
+      baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/',
+    ),
+    Reciter(
+      id: 'banna',
+      name: 'محمود علي البنا',
+      baseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r1/',
+    ),
+    Reciter(
+      id: 'ayyub',
+      name: 'محمد أيوب',
+      baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/',
     ),
   ];
 
@@ -104,6 +169,34 @@ class TilawaService extends ChangeNotifier {
   String _fileFor(Directory dir, int surah) =>
       '${dir.path}/${surah.toString().padLeft(3, '0')}.mp3';
 
+  String _urlFor(int surah) =>
+      '${_reciter.baseUrl}${surah.toString().padLeft(3, '0')}.mp3';
+
+  /// حجم السورة على السيرفر قبل التنزيل · بيتسأل مرة واحدة وبيتخزن.
+  Future<int?> remoteSize(int surah) async {
+    if (kIsWeb) return null;
+    await init();
+    final key = 'tilawa_size_${_reciter.id}_$surah';
+    final cached = _prefs!.getInt(key);
+    if (cached != null && cached > 0) return cached;
+    try {
+      final client = http.Client();
+      final req = http.Request('HEAD', Uri.parse(_urlFor(surah)));
+      req.headers['User-Agent'] = 'SakinahQuran/1.0';
+      final res = await client.send(req);
+      await res.stream.drain<void>();
+      client.close();
+      final len = res.contentLength ?? 0;
+      if (len > 0) {
+        await _prefs!.setInt(key, len);
+        return len;
+      }
+    } catch (e) {
+      debugPrint('tilawa size failed: $e');
+    }
+    return null;
+  }
+
   /// هل السورة متحمّلة على الجهاز؟
   Future<bool> isDownloaded(int surah) async {
     if (kIsWeb) return false;
@@ -156,7 +249,7 @@ class TilawaService extends ChangeNotifier {
     final dir = await _dir();
     final target = File(_fileFor(dir, surah));
     final temp = File('${target.path}.part');
-    final url = '${_reciter.baseUrl}${surah.toString().padLeft(3, '0')}.mp3';
+    final url = _urlFor(surah);
 
     try {
       final client = http.Client();

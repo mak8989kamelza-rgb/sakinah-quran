@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../services/tilawa_service.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 import '../asma/asma_screen.dart';
@@ -10,6 +11,7 @@ import '../onboarding/onboarding_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../quran/favorites_screen.dart';
 import '../settings/adhan_settings_screen.dart';
+import '../settings/reciter_picker_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart';
 import '../tasbih/tasbih_screen.dart';
@@ -41,6 +43,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: '${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
         icon: Icons.track_changes_rounded,
         screen: const WirdScreen(),
+      ),
+      (
+        title: 'القرّاء',
+        subtitle: '${toArabicDigits(Reciter.all.length)} قارئ · تنزيل لكل سورة',
+        icon: Icons.headphones_rounded,
+        screen: const ReciterPickerScreen(),
       ),
       (
         title: 'الختمة',
