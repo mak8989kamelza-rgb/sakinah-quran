@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                'كل شيء داخل التطبيق — بدون إنترنت ولا حسابات',
+                'كل شيء داخل التطبيق · بدون إنترنت ولا حسابات',
                 style: TextStyle(fontSize: 10.5, color: Theme.of(context).hintColor),
               ),
             ),
@@ -393,7 +393,7 @@ class _ContinueCard extends StatelessWidget {
                   children: [
                     const Text('متابعة القراءة',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                    Text('سورة $surahName — الآية ${toArabicDigits(ayah)}',
+                    Text('سورة $surahName · الآية ${toArabicDigits(ayah)}',
                         style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
                   ],
                 ),

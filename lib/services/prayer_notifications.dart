@@ -78,7 +78,7 @@ class PrayerNotifications {
   static bool _initialized = false;
   static bool exactAllowed = true;
 
-  /// لكل مؤذن قناة إشعارات بصوته — أندرويد ما بيسمحش بتغيير صوت القناة بعد إنشائها.
+  /// لكل مؤذن قناة إشعارات بصوته · أندرويد ما بيسمحش بتغيير صوت القناة بعد إنشائها.
   static String channelIdFor(Muezzin muezzin) => 'adhan_ch_${muezzin.id}';
 
   static Future<void> init() async {
@@ -153,13 +153,13 @@ class PrayerNotifications {
     final muezzin = Muezzin.byId(muezzinId);
     await _plugin.show(
       id: 9999,
-      title: 'الأذان — $prayerLabel',
+      title: 'الأذان · $prayerLabel',
       body: 'الله أكبر، الله أكبر',
       notificationDetails: _details(muezzin),
     );
   }
 
-  /// إشعار التذكير قبل الأذان — صوت إشعار عادي، مش صوت الأذان.
+  /// إشعار التذكير قبل الأذان · صوت إشعار عادي، مش صوت الأذان.
   static const _reminderChannelId = 'adhan_reminder_v1';
 
   static NotificationDetails get _reminderDetails => const NotificationDetails(
@@ -207,7 +207,7 @@ class PrayerNotifications {
         ),
       );
 
-  /// تذكير أذكار الصباح والمساء — إشعار يومي في وقتين يختارهم المستخدم.
+  /// تذكير أذكار الصباح والمساء · إشعار يومي في وقتين يختارهم المستخدم.
   /// [morningMinutes] و[eveningMinutes] دقايق من نص الليل.
   static Future<void> scheduleAdhkarReminders({
     required bool enabled,
@@ -243,7 +243,7 @@ class PrayerNotifications {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         channelIdFor(muezzin),
-        'أذان — ${muezzin.name}',
+        'أذان · ${muezzin.name}',
         channelDescription: 'أذان كل صلاة في وقتها بالظبط',
         importance: Importance.max,
         priority: Priority.high,
@@ -287,7 +287,7 @@ class PrayerNotifications {
     return (notifications: notifications, exact: exact, battery: battery);
   }
 
-  /// يجدول أذان تجريبي بعد [after] — للتأكد إنه بيرن والتطبيق مقفول.
+  /// يجدول أذان تجريبي بعد [after] · للتأكد إنه بيرن والتطبيق مقفول.
   static Future<bool> scheduleTest({
     required String muezzinId,
     required String prayerLabel,
@@ -308,7 +308,7 @@ class PrayerNotifications {
     final when = tz.TZDateTime.now(tz.local).add(after);
     await _plugin.zonedSchedule(
       id: 8888,
-      title: 'أذان تجريبي — $prayerLabel',
+      title: 'أذان تجريبي · $prayerLabel',
       body: 'الله أكبر، الله أكبر',
       scheduledDate: when,
       notificationDetails: _details(muezzin),
@@ -364,7 +364,7 @@ class PrayerNotifications {
           await _plugin.zonedSchedule(
             id: id,
             title: 'حان وقت صلاة ${prayer.label}',
-            body: 'الله أكبر، الله أكبر — ${city.name}',
+            body: 'الله أكبر، الله أكبر · ${city.name}',
             scheduledDate: when,
             notificationDetails: detailsFor[muezzinFor[prayer]!.id]!,
             androidScheduleMode: mode,

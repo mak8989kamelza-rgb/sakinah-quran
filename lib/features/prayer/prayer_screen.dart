@@ -88,7 +88,7 @@ class PrayerScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'المواقيت محسوبة على الجهاز من موقع الشمس — بدون إنترنت',
+                  'المواقيت محسوبة على الجهاز من موقع الشمس · بدون إنترنت',
                   style: TextStyle(
                     fontFamily: 'Cairo',
                     fontSize: 10.5,

@@ -93,7 +93,7 @@ class ShellBackground extends StatelessWidget {
   }
 }
 
-/// بطاقة بتدرّج الهوية — تُستخدم في الهيدر والأقسام.
+/// بطاقة بتدرّج الهوية · تُستخدم في الهيدر والأقسام.
 class BrandCard extends StatelessWidget {
   const BrandCard({
     super.key,

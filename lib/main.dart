@@ -23,6 +23,7 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/khatma/khatma_screen.dart';
 import 'features/ramadan/ramadan_screen.dart';
+import 'features/umrah/umrah_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
 import 'features/settings/muezzin_picker_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
@@ -36,7 +37,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   HijriDate.init();
   final state = await AppState.load();
-  // تحقق من المواقيت مقابل المصدر في الخلفية — ما بيعطّلش فتح التطبيق.
+  // تحقق من المواقيت مقابل المصدر في الخلفية · ما بيعطّلش فتح التطبيق.
   final verification = state.verifyPrayerTimes();
   if (!kIsWeb) {
     try {
@@ -132,7 +133,7 @@ class SakinahApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
             darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
-            // ثيم OLED أسود بالكامل — بيشتغل في الوضع الليلي بس.
+            // ثيم OLED أسود بالكامل · بيشتغل في الوضع الليلي بس.
             themeMode: state.paletteId == 'oled'
                 ? ThemeMode.dark
                 : state.themeMode,
@@ -165,6 +166,7 @@ class SakinahApp extends StatelessWidget {
               '/adhan': (_) => const AdhanSettingsScreen(),
               '/khatma': (_) => const KhatmaScreen(),
               '/ramadan': (_) => const RamadanScreen(),
+              '/umrah': (_) => const UmrahScreen(),
             },
             onGenerateRoute: (settings) {
               final name = settings.name ?? '/';

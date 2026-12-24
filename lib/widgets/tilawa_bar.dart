@@ -4,7 +4,7 @@ import '../core/theme.dart';
 import '../services/tilawa_service.dart';
 import 'common.dart';
 
-/// شريط تشغيل التلاوة أسفل شاشة السورة — يشتغل من الملفات على الجهاز بس.
+/// شريط تشغيل التلاوة أسفل شاشة السورة · يشتغل من الملفات على الجهاز بس.
 class TilawaBar extends StatefulWidget {
   const TilawaBar({super.key, required this.surahNumber, required this.surahName});
 
@@ -97,7 +97,7 @@ class _TilawaBarState extends State<TilawaBar> {
             const Padding(
               padding: EdgeInsets.fromLTRB(18, 4, 18, 8),
               child: Text(
-                'كل قارئ بيتنزّل في مجلد منفصل — التنزيلات بتفضل محفوظة.',
+                'كل قارئ بيتنزّل في مجلد منفصل · التنزيلات بتفضل محفوظة.',
                 style: TextStyle(fontFamily: 'Cairo', fontSize: 10),
               ),
             ),
@@ -324,8 +324,8 @@ class _TilawaBarState extends State<TilawaBar> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(ok
-                              ? 'تم تنزيل سورة ${widget.surahName} — تشتغل دلوقتي بدون نت'
-                              : (_service.lastError ?? 'التنزيل فشل — اتأكد من النت')),
+                              ? 'تم تنزيل سورة ${widget.surahName} · تشتغل دلوقتي بدون نت'
+                              : (_service.lastError ?? 'التنزيل فشل · اتأكد من النت')),
                         ),
                       );
                     },

@@ -25,6 +25,10 @@ class AppState extends ChangeNotifier {
       (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
       orElse: () => CalcMethod.egyptian,
     );
+    _umrahDone = (_prefs.getStringList(_kUmrahDone) ?? const [])
+        .map(int.tryParse)
+        .whereType<int>()
+        .toSet();
     _loadAdhkarProgress();
     _loadAdhanAndWird();
     _loadVerification();
@@ -58,6 +62,7 @@ class AppState extends ChangeNotifier {
   static const _kAdhkarEvening = 'adhkar_evening_minutes';
   static const _kAdhanScheduled = 'adhan_scheduled_count';
   static const _kWirdTarget = 'wird_target';
+  static const _kUmrahDone = 'umrah_steps_done';
   static const _kWirdAyahs = 'wird_today_ayahs';
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
@@ -377,6 +382,24 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------- رمضان ----------
+  late Set<int> _umrahDone;
+  Set<int> get umrahDone => Set.unmodifiable(_umrahDone);
+
+  Future<void> toggleUmrahStep(int index) async {
+    if (!_umrahDone.remove(index)) _umrahDone.add(index);
+    await _prefs.setStringList(
+      _kUmrahDone,
+      _umrahDone.map((e) => e.toString()).toList(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> resetUmrahSteps() async {
+    _umrahDone = <int>{};
+    await _prefs.setStringList(_kUmrahDone, const []);
+    notifyListeners();
+  }
+
   int _imsakOffset = 10;
   int get imsakOffset => _imsakOffset;
 

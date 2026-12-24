@@ -186,7 +186,7 @@ class TilawaService extends ChangeNotifier {
       _downloadProgress = 1;
       return true;
     } catch (e) {
-      _lastError = 'التنزيل فشل — اتأكد من النت';
+      _lastError = 'التنزيل فشل · اتأكد من النت';
       debugPrint('tilawa download failed: $e');
       if (temp.existsSync()) {
         try {
@@ -200,7 +200,7 @@ class TilawaService extends ChangeNotifier {
     }
   }
 
-  /// يشغّل السورة من الملف الموجود على الجهاز فقط — مفيش أي طلب نت هنا.
+  /// يشغّل السورة من الملف الموجود على الجهاز فقط · مفيش أي طلب نت هنا.
   Future<bool> play(int surah, {String? surahName}) async {
     if (kIsWeb) {
       _lastError = 'التشغيل متاح على الأندرويد';
@@ -231,7 +231,7 @@ class TilawaService extends ChangeNotifier {
               id: 'surah_$surah',
               title: 'سورة ${surahName ?? ''}'.trim(),
               artist: _reciter.name,
-              album: 'سكينة — القرآن الكريم',
+              album: 'سكينة · القرآن الكريم',
             ),
           ),
         );

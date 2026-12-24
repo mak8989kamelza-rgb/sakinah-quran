@@ -91,8 +91,8 @@ class SettingsScreen extends StatelessWidget {
                   style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w600)),
               subtitle: Text(
                 state.adhanEnabled
-                    ? 'مفعّل — مجدول ${state.adhanScheduledCount} أذان'
-                    : 'مقفول — اضغط للتفعيل',
+                    ? 'مفعّل · مجدول ${state.adhanScheduledCount} أذان'
+                    : 'مقفول · اضغط للتفعيل',
                 style: const TextStyle(fontFamily: 'Cairo', fontSize: 11.5),
               ),
               trailing: Icon(Icons.arrow_back_ios_new_rounded,
@@ -106,7 +106,7 @@ class SettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'سكينة — تطبيق إسلامي يعمل بالكامل بدون إنترنت: المصحف كاملًا، الأذكار، السبحة، '
+                  'سكينة · تطبيق إسلامي يعمل بالكامل بدون إنترنت: المصحف كاملًا، الأذكار، السبحة، '
                   'أسماء الله الحسنى، ومواقيت الصلاة. لا يوجد سيرفر ولا يتم إرسال أي بيانات.',
                   style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, height: 1.9),
                 ),
@@ -132,7 +132,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 const Text(
-                  'الخطوط: Amiri وAmiri Quran وCairo — رخصة الخطوط المفتوحة OFL.',
+                  'الخطوط: Amiri وAmiri Quran وCairo · رخصة الخطوط المفتوحة OFL.',
                   style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, height: 1.7),
                 ),
                 const SizedBox(height: 12),

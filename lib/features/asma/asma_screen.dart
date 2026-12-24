@@ -15,7 +15,7 @@ class AsmaScreen extends StatelessWidget {
 
     return PremiumPage(
       title: 'أسماء الله الحسنى',
-      subtitle: '${toArabicDigits(names.length)} اسمًا — اضغط على أي اسم لعرضه',
+      subtitle: '${toArabicDigits(names.length)} اسمًا · اضغط على أي اسم لعرضه',
       child: GridView.builder(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 26),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

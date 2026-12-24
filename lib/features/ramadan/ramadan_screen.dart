@@ -87,7 +87,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
 
     return PremiumPage(
       title: 'رمضان',
-      subtitle: '${hijri.format()} — ${city.name}',
+      subtitle: '${hijri.format()} · ${city.name}',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 26),
         children: [

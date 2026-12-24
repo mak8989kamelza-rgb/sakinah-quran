@@ -4,7 +4,7 @@ import '../../core/theme.dart';
 import '../../data/prayer_times.dart';
 import '../../widgets/common.dart';
 
-/// اختيار المدينة — بيظهر أول تشغيل عشان المواقيت تبقى على مكان المستخدم.
+/// اختيار المدينة · بيظهر أول تشغيل عشان المواقيت تبقى على مكان المستخدم.
 class CityPickerSheet extends StatefulWidget {
   const CityPickerSheet({super.key, this.dismissible = true});
 
@@ -48,7 +48,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Text(
-                'المواقيت والأذان بيتحسبوا على المدينة اللي تختارها — بدون ما نطلب صلاحية الموقع.',
+                'المواقيت والأذان بيتحسبوا على المدينة اللي تختارها · بدون ما نطلب صلاحية الموقع.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11.5, color: Colors.grey, height: 1.7),
               ),

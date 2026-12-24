@@ -35,7 +35,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم إكمال ${toArabicDigits(state.tasbihTarget)} — تقبّل الله'),
+          content: Text('تم إكمال ${toArabicDigits(state.tasbihTarget)} · تقبّل الله'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -204,7 +204,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
             child: Text(
-              'اضغط الدائرة للتسبيح — كل لمسة اهتزاز خفيف',
+              'اضغط الدائرة للتسبيح · كل لمسة اهتزاز خفيف',
               style: TextStyle(fontSize: 11.5, color: Theme.of(context).hintColor),
             ),
           ),

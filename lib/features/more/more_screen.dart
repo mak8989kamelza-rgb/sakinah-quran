@@ -13,6 +13,7 @@ import '../settings/adhan_settings_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart';
 import '../tasbih/tasbih_screen.dart';
+import '../umrah/umrah_screen.dart';
 import '../wird/wird_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -52,6 +53,14 @@ class MoreScreen extends StatelessWidget {
         subtitle: 'الإمساك والإفطار والعدّاد',
         icon: Icons.nightlight_round,
         screen: const RamadanScreen(),
+      ),
+      (
+        title: 'دليل العمرة',
+        subtitle: state.umrahDone.isEmpty
+            ? '٧ خطوات بالأدعية'
+            : 'خلصت ${toArabicDigits(state.umrahDone.length)} من ٧ خطوات',
+        icon: Icons.mosque_rounded,
+        screen: const UmrahScreen(),
       ),
       (
         title: 'أسماء الله الحسنى',
@@ -177,7 +186,7 @@ class ThemePickerScreen extends StatelessWidget {
     final state = AppScope.of(context).state;
     return PremiumPage(
       title: 'الثيمات',
-      subtitle: '${AppPalettes.all.length} لوحة ألوان — اختار اللي يريحك',
+      subtitle: '${AppPalettes.all.length} لوحة ألوان · اختار اللي يريحك',
       child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [

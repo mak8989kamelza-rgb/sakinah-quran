@@ -71,7 +71,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         content: Text(
           ok
               ? 'تم جدولة $count أذان للـ ١٠ أيام القادمة'
-              : 'الإشعارات مش مفعّلة — فعّل إذن الإشعارات من إعدادات الموبايل',
+              : 'الإشعارات مش مفعّلة · فعّل إذن الإشعارات من إعدادات الموبايل',
         ),
       ),
     );
@@ -102,7 +102,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 _loading
                     ? 'جاري الحساب...'
                     : _pending > 0
-                    ? 'مجدول $_pending أذان — يشتغل والتطبيق مقفول'
+                    ? 'مجدول $_pending أذان · يشتغل والتطبيق مقفول'
                     : 'مش مجدول أي أذان دلوقتي',
                 style: const TextStyle(fontSize: 11.5),
               ),
@@ -144,7 +144,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5),
                   ),
                   subtitle: const Text(
-                    'اقفل الشاشة أو اسحب التطبيق من الريكاسنت — لازم يرن',
+                    'اقفل الشاشة أو اسحب التطبيق من الريكاسنت · لازم يرن',
                     style: TextStyle(fontSize: 11),
                   ),
                   onTap: () async {
@@ -157,8 +157,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       SnackBar(
                         content: Text(
                           exact
-                              ? 'تم — هيأذن بعد دقيقة بالظبط'
-                              : 'تم — بس بدون إذن المنبهات الدقيقة، ممكن يتأخر شوية',
+                              ? 'تم · هيأذن بعد دقيقة بالظبط'
+                              : 'تم · بس بدون إذن المنبهات الدقيقة، ممكن يتأخر شوية',
                         ),
                       ),
                     );
@@ -372,8 +372,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               ),
               subtitle: Text(
                 state.prayerMuezzins.isEmpty
-                    ? 'نفس الصوت لكل الصلوات — اضغط للاختيار والاستماع'
-                    : 'كل صلاة بصوت مختلف — اضغط للتعديل',
+                    ? 'نفس الصوت لكل الصلوات · اضغط للاختيار والاستماع'
+                    : 'كل صلاة بصوت مختلف · اضغط للتعديل',
                 style: const TextStyle(fontSize: 11.5),
               ),
               trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 14),
@@ -402,7 +402,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     '١. لازم تسمح للإشعارات (أندرويد ١٣+).\n'
                     '٢. لازم تسمح بـ «المنبهات والتذكيرات» عشان الأذان ييجي في نفس الثانية.\n'
                     '٣. شيل التطبيق من «توفير البطارية» في إعدادات الموبايل، وإلا الأندرويد ممكن يأخر التنبيه.\n'
-                    '٤. المواقيت محسوبة على المدينة المختارة — غيّرها من شاشة المواقيت.',
+                    '٤. المواقيت محسوبة على المدينة المختارة · غيّرها من شاشة المواقيت.',
                     style: TextStyle(fontSize: 12, height: 2),
                   ),
                 ],

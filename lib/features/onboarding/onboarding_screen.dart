@@ -115,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const Padding(
           padding: EdgeInsets.fromLTRB(22, 6, 22, 14),
           child: Text(
-            'خطوة ١ من ٢ — اختَر مدينتك عشان مواقيت الصلاة والأذان تبقى مضبوطة على مكانك.',
+            'خطوة ١ من ٢ · اختَر مدينتك عشان مواقيت الصلاة والأذان تبقى مضبوطة على مكانك.',
             style: TextStyle(fontSize: 12.5, color: Colors.grey, height: 1.8),
           ),
         ),
@@ -177,7 +177,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(18, 34, 18, 26),
       children: [
         const Text(
-          'خطوة ٢ من ٢ — فعّل الأذان 🔔',
+          'خطوة ٢ من ٢ · فعّل الأذان 🔔',
           style: TextStyle(
             fontFamily: 'Cairo',
             fontSize: 20,
@@ -311,7 +311,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (mounted) Navigator.of(context).pop();
           },
           child: const Text(
-            'مش دلوقتي — هفعّله بعدين',
+            'مش دلوقتي · هفعّله بعدين',
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
         ),

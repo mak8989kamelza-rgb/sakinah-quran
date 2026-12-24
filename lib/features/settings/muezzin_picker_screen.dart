@@ -143,7 +143,7 @@ class _MuezzinPickerScreenState extends State<MuezzinPickerScreen> {
 
     return PremiumPage(
       title: 'صوت الأذان',
-      subtitle: 'اسمع قبل ما تختار — كل الأصوات جوه التطبيق وبدون نت',
+      subtitle: 'اسمع قبل ما تختار · كل الأصوات جوه التطبيق وبدون نت',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
         children: [

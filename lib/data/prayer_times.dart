@@ -57,7 +57,7 @@ class City {
   final double lat;
   final double lng;
 
-  /// المنطقة الزمنية IANA للمدينة — بتتعامل مع التوقيت الصيفي تلقائيًا.
+  /// المنطقة الزمنية IANA للمدينة · بتتعامل مع التوقيت الصيفي تلقائيًا.
   final String timeZone;
 }
 

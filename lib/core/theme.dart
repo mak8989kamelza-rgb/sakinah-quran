@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// لوحة ألوان كاملة — كل ثيم بيغيّر الأساسي والثانوي والخلفيات.
+/// لوحة ألوان كاملة · كل ثيم بيغيّر الأساسي والثانوي والخلفيات.
 class AppPalette {
   const AppPalette({
     required this.id,
@@ -162,13 +162,13 @@ class AppPalettes {
       all.firstWhere((p) => p.id == id, orElse: () => emerald);
 }
 
-/// ألوان مشتقة من الثيم الحالي — الكود الجديد يستخدمها.
+/// ألوان مشتقة من الثيم الحالي · الكود الجديد يستخدمها.
 extension ThemeColors on BuildContext {
   ColorScheme get scheme => Theme.of(this).colorScheme;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
   AppPalette get palette =>
       Theme.of(this).extension<AppPaletteTheme>()?.palette ?? AppPalettes.emerald;
-  /// لون التمييز للنصوص — بيغمّق شوية في الوضع النهاري عشان يبقى مقروء
+  /// لون التمييز للنصوص · بيغمّق شوية في الوضع النهاري عشان يبقى مقروء
   /// (الذهبي الفاتح على خلفية فاتحة تباينه ضعيف).
   Color get accent => isDark
       ? palette.accent

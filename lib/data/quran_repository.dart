@@ -83,7 +83,7 @@ class QuranRepository {
     _indexing = false;
   }
 
-  /// رقم الآية التراكمي في المصحف كله (١..٦٢٣٦) — بيستخدم لحساب تقدّم الختمة.
+  /// رقم الآية التراكمي في المصحف كله (١..٦٢٣٦) · بيستخدم لحساب تقدّم الختمة.
   int cumulativeIndex(int surahNumber, int ayahNumber) {
     if (_data == null) return 0;
     var total = 0;

@@ -87,7 +87,7 @@ class KhatmaScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   left == 0
-                      ? 'ربنا يتقبل منك — الختمة كاملة'
+                      ? 'ربنا يتقبل منك · الختمة كاملة'
                       : 'باقي ${toArabicDigits(left)} صفحة • بمعدل ${toArabicDigits(state.khatmaPagesPerDay)} صفحة في اليوم تخلص في ${toArabicDigits(daysLeft)} يوم',
                   textAlign: TextAlign.center,
                   style: TextStyle(

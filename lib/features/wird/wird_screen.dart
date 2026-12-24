@@ -76,7 +76,7 @@ class WirdScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       today >= target
-                          ? 'ما شاء الله — خلّصت ورد النهاردة 🌿'
+                          ? 'ما شاء الله · خلّصت ورد النهاردة 🌿'
                           : 'باقي ${toArabicDigits(target - today)} آية تكمل وردك',
                       style: const TextStyle(fontSize: 12.5),
                     ),
@@ -145,7 +145,7 @@ class WirdScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     if (state.lastRead != null)
                       Text(
-                        'آخر موضع: سورة ${scope.quran.surah(state.lastRead!.surah).name} — آية ${toArabicDigits(state.lastRead!.ayah)}',
+                        'آخر موضع: سورة ${scope.quran.surah(state.lastRead!.surah).name} · آية ${toArabicDigits(state.lastRead!.ayah)}',
                         style: const TextStyle(fontSize: 11.5, color: Colors.grey),
                       ),
                   ],
