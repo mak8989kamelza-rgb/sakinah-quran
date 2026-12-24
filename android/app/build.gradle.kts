@@ -18,7 +18,7 @@ if (hasReleaseKey) {
 
 android {
     namespace = "com.sakinah.quran"
-    compileSdk = 36
+    compileSdk = 37
     // بدون ndkVersion: التطبيق مفيش فيه كود native، وسحب الـ NDK في الـ CI بيكسر البناء أحيانًا.
 
     compileOptions {
