@@ -22,6 +22,7 @@ import '../travel/travel_screen.dart';
 import '../jumuah/jumuah_screen.dart';
 import '../family/family_tasbih_screen.dart';
 import '../mawaqif/mawaqif_screen.dart';
+import '../kids/kids_screen.dart';
 import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
 
@@ -44,6 +45,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'مصحف الأطفال',
+        subtitle: 'قصار السور بخط كبير',
+        icon: Icons.child_care_rounded,
+        screen: const KidsScreen(),
       ),
       (
         title: 'أذكار المواقف',

@@ -81,6 +81,7 @@ class AppState extends ChangeNotifier {
   static const _kWirdLastDay = 'wird_last_complete_day';
   static const _kWirdHistory = 'wird_history';
   static const _kFamily = 'family_counters';
+  static const _kKids = 'kids_memorized';
   static const _kKhutbahLog = 'khutbah_log';
   static const _kFridayReminder = 'friday_reminder_minutes';
   static const _kHeroImage = 'hero_image';
@@ -398,6 +399,20 @@ class AppState extends ChangeNotifier {
   /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
+
+  // ---------- مصحف الأطفال ----------
+  Set<int> _kidsMemorized = {};
+
+  Set<int> get kidsMemorized => Set.unmodifiable(_kidsMemorized);
+
+  bool isMemorized(int surah) => _kidsMemorized.contains(surah);
+
+  Future<void> toggleMemorized(int surah) async {
+    if (!_kidsMemorized.remove(surah)) _kidsMemorized.add(surah);
+    notifyListeners();
+    await _prefs.setStringList(
+        _kKids, _kidsMemorized.map((e) => e.toString()).toList());
+  }
 
   // ---------- سبحة العائلة ----------
   final Map<String, int> _family = {};
@@ -861,6 +876,10 @@ class AppState extends ChangeNotifier {
     _loadWirdHistory();
     _khutbahLog = (_prefs.getStringList(_kKhutbahLog) ?? const []).toSet();
     _loadFamily();
+    _kidsMemorized = (_prefs.getStringList(_kKids) ?? const [])
+        .map(int.tryParse)
+        .whereType<int>()
+        .toSet();
     _fridayReminderMinutes = _prefs.getInt(_kFridayReminder) ?? 60;
     final savedDay = _prefs.getString(_kWirdDay);
     _todayWirdAyahs =
