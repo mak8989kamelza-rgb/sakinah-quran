@@ -146,7 +146,50 @@ class AppPalettes {
     darkCard: Color(0xFF221E16),
   );
 
+  // ---- مجموعة «روح برهانك»: كحلي + ذهبي ----
+  static const navyGold = AppPalette(
+    id: 'navygold',
+    name: 'كحلي ذهبي',
+    primary: Color(0xFF16233D),
+    deep: Color(0xFF0A1122),
+    accent: Color(0xFFC9A227),
+    accentSoft: Color(0xFFE7CD7A),
+    lightBg: Color(0xFFF4F5F9),
+    lightCard: Color(0xFFFFFFFF),
+    darkBg: Color(0xFF070C18),
+    darkCard: Color(0xFF111A2E),
+  );
+
+  static const navyGoldSoft = AppPalette(
+    id: 'navygold2',
+    name: 'كحلي فاتح ذهبي',
+    primary: Color(0xFF24365A),
+    deep: Color(0xFF131F38),
+    accent: Color(0xFFD9B449),
+    accentSoft: Color(0xFFF0DE9E),
+    lightBg: Color(0xFFF6F7FB),
+    lightCard: Color(0xFFFFFFFF),
+    darkBg: Color(0xFF101A30),
+    darkCard: Color(0xFF1B2740),
+  );
+
+  static const blackGold = AppPalette(
+    id: 'blackgold',
+    name: 'أسود ذهبي',
+    primary: Color(0xFF1A1A1C),
+    deep: Color(0xFF000000),
+    accent: Color(0xFFD4AF37),
+    accentSoft: Color(0xFFF0DC94),
+    lightBg: Color(0xFF0C0C0D),
+    lightCard: Color(0xFF17171A),
+    darkBg: Color(0xFF000000),
+    darkCard: Color(0xFF121214),
+  );
+
   static const all = [
+    navyGold,
+    navyGoldSoft,
+    blackGold,
     emerald,
     royalGold,
     oled,

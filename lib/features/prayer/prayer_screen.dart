@@ -368,8 +368,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     today.times[prayer]!.isAfter(now),
                 prayed: state.isPrayed(day, prayer.name),
                 adhanOn: prayer != Prayer.sunrise &&
-                    state.adhanEnabled &&
                     state.adhanPrayers.contains(prayer),
+                adhanActive: state.adhanEnabled,
                 onToggleAdhan: prayer == Prayer.sunrise
                     ? null
                     : () => _toggleAdhan(state, prayer),
@@ -441,6 +441,7 @@ class _PrayerRow extends StatelessWidget {
     required this.isNext,
     required this.prayed,
     required this.adhanOn,
+    required this.adhanActive,
     required this.onToggleAdhan,
     required this.onToggle,
   });
@@ -450,8 +451,11 @@ class _PrayerRow extends StatelessWidget {
   final bool isNext;
   final bool prayed;
 
-  /// أذان الصلاة دي شغال؟
+  /// أذان الصلاة دي متفعل (إعداد الصلاة نفسها · الافتراضي مفتوح)؟
   final bool adhanOn;
+
+  /// الأذان التلقائي العام شغال؟
+  final bool adhanActive;
 
   /// كتم/تشغيل أذان الصلاة دي (null لصلاة الشمس).
   final VoidCallback? onToggleAdhan;
@@ -546,9 +550,11 @@ class _PrayerRow extends StatelessWidget {
                       ? Icons.volume_up_rounded
                       : Icons.volume_off_rounded,
                   size: 17,
-                  color: adhanOn
-                      ? palette.accent
-                      : hint.withValues(alpha: 0.5),
+                  color: !adhanOn
+                      ? hint.withValues(alpha: 0.45)
+                      : adhanActive
+                          ? palette.accent
+                          : hint.withValues(alpha: 0.75),
                 ),
               ),
             )
