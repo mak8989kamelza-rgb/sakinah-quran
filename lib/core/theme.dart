@@ -168,7 +168,11 @@ extension ThemeColors on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
   AppPalette get palette =>
       Theme.of(this).extension<AppPaletteTheme>()?.palette ?? AppPalettes.emerald;
-  Color get accent => palette.accent;
+  /// لون التمييز للنصوص — بيغمّق شوية في الوضع النهاري عشان يبقى مقروء
+  /// (الذهبي الفاتح على خلفية فاتحة تباينه ضعيف).
+  Color get accent => isDark
+      ? palette.accent
+      : Color.lerp(palette.accent, const Color(0xFF1A1206), 0.5)!;
   Color get accentSoft => palette.accentSoft;
   Color get deepColor => palette.deep;
   Color get cardColor =>

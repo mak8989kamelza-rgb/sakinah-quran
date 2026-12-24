@@ -108,7 +108,8 @@ class SakinahApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
             darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
-            themeMode: state.themeMode,
+            // ثيم OLED أسود بالكامل — بيشتغل في الوضع الليلي بس.
+            themeMode: state.paletteId == 'oled' ? ThemeMode.dark : state.themeMode,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('ar')],
             localizationsDelegates: const [
