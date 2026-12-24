@@ -6,6 +6,7 @@ import '../../core/app_state.dart';
 import '../../core/theme.dart';
 import '../../data/prayer_times.dart';
 import '../../services/prayer_notifications.dart';
+import '../../services/silent_mode.dart';
 import 'muezzin_picker_screen.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
@@ -18,24 +19,44 @@ class AdhanSettingsScreen extends StatefulWidget {
   State<AdhanSettingsScreen> createState() => _AdhanSettingsScreenState();
 }
 
-class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
+class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
+    with WidgetsBindingObserver {
   int _pending = 0;
   bool _loading = true;
   ({bool notifications, bool exact, bool battery})? _status;
+  bool _silentAccess = false;
+  int _silentWindows = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// لما يرجع من إعدادات النظام نشوف الإذن اتفتح ولا لأ.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
+    if (lifecycleState == AppLifecycleState.resumed) _refresh();
   }
 
   Future<void> _refresh() async {
     final count = await PrayerNotifications.pendingCount();
     final status = await PrayerNotifications.systemStatus();
+    final silentAccess = await SilentMode.hasAccess();
+    final silentWindows = silentAccess ? await SilentMode.scheduledWindows() : 0;
     if (!mounted) return;
     setState(() {
       _pending = count;
       _status = status;
+      _silentAccess = silentAccess;
+      _silentWindows = silentWindows;
       _loading = false;
     });
   }
@@ -210,6 +231,140 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                           }
                         : null,
                   ),
+              ],
+            ),
+          ),
+          const SectionHeader('الصامت التلقائي وقت الصلاة'),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: state.silentEnabled,
+                  activeThumbColor: context.accent,
+                  title: const Text(
+                    'يسكّت الموبايل وقت الصلاة',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    state.silentEnabled
+                        ? (_silentAccess
+                            ? 'يبدأ بعد الأذان بـ${toArabicDigits(state.silentDelay)} دقيقة ويفضل ${toArabicDigits(state.silentMinutes)} دقيقة'
+                            : 'محتاج إذن «عدم الإزعاج» من إعدادات الموبايل')
+                        : 'الموبايل يفضل عادي · الأذان بيرن عادي',
+                    style: const TextStyle(fontSize: 11.5),
+                  ),
+                  onChanged: (value) async {
+                    await state.setSilentEnabled(value);
+                    if (!mounted) return;
+                    await _refresh();
+                    if (!value || !mounted) return;
+                    if (!_silentAccess) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('فعّل إذن عدم الإزعاج من الزرار اللي تحت'),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                if (state.silentEnabled) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    dense: true,
+                    title: const Text('يبدأ بعد الأذان بـ',
+                        style: TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                    trailing: DropdownButton<int>(
+                      value: const [0, 2, 5, 10, 15, 20]
+                              .contains(state.silentDelay)
+                          ? state.silentDelay
+                          : 5,
+                      underline: const SizedBox.shrink(),
+                      items: const [0, 2, 5, 10, 15, 20]
+                          .map((m) => DropdownMenuItem(
+                                value: m,
+                                child: Text(
+                                  m == 0
+                                      ? 'مباشرة'
+                                      : '${toArabicDigits(m)} دقيقة',
+                                  style: const TextStyle(
+                                      fontFamily: 'Cairo', fontSize: 12.5),
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: (v) async {
+                        if (v == null) return;
+                        await state.setSilentDelay(v);
+                        if (mounted) await _refresh();
+                      },
+                    ),
+                  ),
+                  ListTile(
+                    dense: true,
+                    title: const Text('ويفضل لمدة',
+                        style: TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                    trailing: DropdownButton<int>(
+                      value: const [5, 10, 15, 20, 30, 45, 60]
+                              .contains(state.silentMinutes)
+                          ? state.silentMinutes
+                          : 15,
+                      underline: const SizedBox.shrink(),
+                      items: const [5, 10, 15, 20, 30, 45, 60]
+                          .map((m) => DropdownMenuItem(
+                                value: m,
+                                child: Text(
+                                  '${toArabicDigits(m)} دقيقة',
+                                  style: const TextStyle(
+                                      fontFamily: 'Cairo', fontSize: 12.5),
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: (v) async {
+                        if (v == null) return;
+                        await state.setSilentMinutes(v);
+                        if (mounted) await _refresh();
+                      },
+                    ),
+                  ),
+                  if (!_silentAccess)
+                    ListTile(
+                      leading: Icon(Icons.do_not_disturb_on_rounded,
+                          color: context.accent, size: 20),
+                      title: const Text('افتح إعدادات «عدم الإزعاج»',
+                          style:
+                              TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                      subtitle: const Text(
+                        'إذن واحد بس · من غير ما تختار تطبيق من القايمة، سكينة بس',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                      onTap: () async {
+                        await SilentMode.openAccessSettings();
+                      },
+                    )
+                  else
+                    ListTile(
+                      leading: Icon(Icons.nightlight_round,
+                          color: context.accent, size: 20),
+                      title: const Text('جرّب الصامت دقيقة',
+                          style:
+                              TextStyle(fontFamily: 'Cairo', fontSize: 13.5)),
+                      subtitle: const Text(
+                        'هيسكّت دلوقتي ويفك لوحده بعد دقيقة',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                      onTap: () async {
+                        await SilentMode.silenceNow(1);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('اتفعّل · هيفك لوحده بعد دقيقة'),
+                          ),
+                        );
+                      },
+                    ),
+                ],
               ],
             ),
           ),

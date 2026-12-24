@@ -46,6 +46,14 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <receiver android:name=".SilentAlarmReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.sakinah.quran.SILENCE"/>
+                <action android:name="com.sakinah.quran.RESTORE"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <service android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">

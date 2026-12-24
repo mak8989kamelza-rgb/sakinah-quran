@@ -55,6 +55,10 @@ Future<void> main() async {
     }
   }
   TilawaService.instance.init();
+  if (!kIsWeb && state.silentEnabled) {
+    // إعادة جدولة الصامت التلقائي في كل تشغيل.
+    state.applySilentMode();
+  }
   final quran = QuranRepository();
   await quran.load();
   final adhkar = await AdhkarRepository.load();
@@ -134,6 +138,9 @@ class SakinahApp extends StatelessWidget {
           return MaterialApp(
             title: 'سكينة',
             debugShowCheckedModeBanner: false,
+            // مسار البداية (لأخذ لقطات شاشة لشاشة معينة؛ الافتراضي '/').
+            initialRoute: const String.fromEnvironment('SHOT_ROUTE',
+                defaultValue: '/'),
             theme: AppTheme.light(AppPalettes.byId(state.paletteId)),
             darkTheme: AppTheme.dark(AppPalettes.byId(state.paletteId)),
             // ثيم OLED أسود بالكامل · بيشتغل في الوضع الليلي بس.

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models.dart';
 import '../data/prayer_times.dart';
 import '../services/prayer_verify.dart';
+import '../services/silent_mode.dart';
 
 /// حالة التطبيق العامة: الإعدادات، آخر موضع قراءة، المفضلة، السبحة، تقدّم الأذكار.
 class AppState extends ChangeNotifier {
@@ -33,6 +34,9 @@ class AppState extends ChangeNotifier {
     _loadAdhkarProgress();
     _loadAdhanAndWird();
     _loadVerification();
+    _silentEnabled = _prefs.getBool(_kSilentEnabled) ?? false;
+    _silentDelay = _prefs.getInt(_kSilentDelay) ?? 5;
+    _silentMinutes = _prefs.getInt(_kSilentMinutes) ?? 15;
   }
 
   static const _kTheme = 'theme_mode';
@@ -69,6 +73,9 @@ class AppState extends ChangeNotifier {
   static const _kWirdDay = 'wird_day';
   static const _kWirdStreak = 'wird_streak';
   static const _kWirdLastDay = 'wird_last_complete_day';
+  static const _kSilentEnabled = 'silent_mode_enabled';
+  static const _kSilentDelay = 'silent_delay_minutes';
+  static const _kSilentMinutes = 'silent_minutes';
   static const _kVerify = 'prayer_verification';
   static const _kVerifyDay = 'prayer_verification_day';
 
@@ -211,6 +218,7 @@ class AppState extends ChangeNotifier {
     await _prefs.setString(_kCity, id);
     await _prefs.remove(_kVerify);
     await _prefs.remove(_kVerifyDay);
+    if (_silentEnabled) await applySilentMode();
   }
 
   Future<void> setMethod(CalcMethod m) async {
@@ -220,6 +228,7 @@ class AppState extends ChangeNotifier {
     await _prefs.setString(_kMethod, m.name);
     await _prefs.remove(_kVerify);
     await _prefs.remove(_kVerifyDay);
+    if (_silentEnabled) await applySilentMode();
   }
 
   // ---------- التحقق من المواقيت مقابل مصدر خارجي ----------
@@ -346,6 +355,58 @@ class AppState extends ChangeNotifier {
   /// تنبيه قبل الأذان بكام دقيقة (٠ = مقفول).
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
+
+  // ---------- الصامت التلقائي وقت الصلاة ----------
+  late bool _silentEnabled;
+  late int _silentDelay;
+  late int _silentMinutes;
+
+  bool get silentEnabled => _silentEnabled;
+
+  /// بعد الأذان بكام دقيقة يبدأ الصمت (عشان الأذان نفسه يرن).
+  int get silentDelay => _silentDelay;
+
+  /// الصمت يفضل كام دقيقة.
+  int get silentMinutes => _silentMinutes;
+
+  Future<void> setSilentEnabled(bool value) async {
+    _silentEnabled = value;
+    notifyListeners();
+    await _prefs.setBool(_kSilentEnabled, value);
+    await applySilentMode();
+  }
+
+  Future<void> setSilentDelay(int minutes) async {
+    _silentDelay = minutes.clamp(0, 30);
+    notifyListeners();
+    await _prefs.setInt(_kSilentDelay, _silentDelay);
+    await applySilentMode();
+  }
+
+  Future<void> setSilentMinutes(int minutes) async {
+    _silentMinutes = minutes.clamp(5, 60);
+    notifyListeners();
+    await _prefs.setInt(_kSilentMinutes, _silentMinutes);
+    await applySilentMode();
+  }
+
+  /// يجدول (أو يلغي) نوافذ الصمت حسب الإعدادات والمواقيت الحالية.
+  Future<int> applySilentMode() async {
+    if (!SilentMode.supported) return 0;
+    if (!_silentEnabled) {
+      await SilentMode.cancel();
+      return 0;
+    }
+    final windows = SilentMode.windowsFor(
+      city: city,
+      method: _method,
+      offsets: prayerOffsets,
+      delayMinutes: _silentDelay,
+      durationMinutes: _silentMinutes,
+      now: DateTime.now(),
+    );
+    return SilentMode.schedule(windows);
+  }
 
   // ---------- ختمة القرآن ----------
   int _khatmaPagesRead = 0;
