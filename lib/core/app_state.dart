@@ -49,6 +49,9 @@ class AppState extends ChangeNotifier {
   static const _kMuezzin = 'adhan_muezzin';
   static const _kPrayerMuezzins = 'adhan_prayer_muezzins';
   static const _kPreAdhan = 'adhan_pre_minutes';
+  static const _kKhatmaRead = 'khatma_pages_read';
+  static const _kKhatmaPerDay = 'khatma_pages_per_day';
+  static const _kImsakOffset = 'imsak_offset_minutes';
   static const _kFajrAlarm = 'fajr_alarm';
   static const _kAdhkarReminder = 'adhkar_reminder_enabled';
   static const _kAdhkarMorning = 'adhkar_morning_minutes';
@@ -337,6 +340,52 @@ class AppState extends ChangeNotifier {
   int _preAdhanMinutes = 0;
   int get preAdhanMinutes => _preAdhanMinutes;
 
+  // ---------- ختمة القرآن ----------
+  int _khatmaPagesRead = 0;
+  int get khatmaPagesRead => _khatmaPagesRead;
+
+  int _khatmaPagesPerDay = 20;
+  int get khatmaPagesPerDay => _khatmaPagesPerDay;
+
+  static const khatmaTotalPages = 604;
+
+  Future<void> setKhatmaPagesRead(int pages) async {
+    _khatmaPagesRead = pages.clamp(0, khatmaTotalPages);
+    notifyListeners();
+    await _prefs.setInt(_kKhatmaRead, _khatmaPagesRead);
+  }
+
+  Future<void> addKhatmaPages(int pages) => setKhatmaPagesRead(_khatmaPagesRead + pages);
+
+  Future<void> setKhatmaPagesPerDay(int pages) async {
+    _khatmaPagesPerDay = pages < 1 ? 1 : pages;
+    notifyListeners();
+    await _prefs.setInt(_kKhatmaPerDay, _khatmaPagesPerDay);
+  }
+
+  Future<void> resetKhatma() async {
+    _khatmaPagesRead = 0;
+    notifyListeners();
+    await _prefs.setInt(_kKhatmaRead, 0);
+  }
+
+  /// عدد الأيام المتبقية لإتمام الختمة بالمعدل الحالي.
+  int get khatmaDaysLeft {
+    final left = khatmaTotalPages - _khatmaPagesRead;
+    if (left <= 0) return 0;
+    return (left / _khatmaPagesPerDay).ceil();
+  }
+
+  // ---------- رمضان ----------
+  int _imsakOffset = 10;
+  int get imsakOffset => _imsakOffset;
+
+  Future<void> setImsakOffset(int minutes) async {
+    _imsakOffset = minutes.clamp(0, 60);
+    notifyListeners();
+    await _prefs.setInt(_kImsakOffset, _imsakOffset);
+  }
+
   bool _fajrAlarm = false;
   bool get fajrAlarm => _fajrAlarm;
 
@@ -412,6 +461,9 @@ class AppState extends ChangeNotifier {
     }
     _muezzinId = _prefs.getString(_kMuezzin) ?? 'adhan_2';
     _preAdhanMinutes = _prefs.getInt(_kPreAdhan) ?? 0;
+    _khatmaPagesRead = _prefs.getInt(_kKhatmaRead) ?? 0;
+    _khatmaPagesPerDay = _prefs.getInt(_kKhatmaPerDay) ?? 20;
+    _imsakOffset = _prefs.getInt(_kImsakOffset) ?? 10;
     _fajrAlarm = _prefs.getBool(_kFajrAlarm) ?? false;
     _adhkarReminder = _prefs.getBool(_kAdhkarReminder) ?? false;
     _adhkarMorning = _prefs.getInt(_kAdhkarMorning) ?? 390;

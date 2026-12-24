@@ -21,6 +21,8 @@ import 'features/home/home_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/qibla/qibla_screen.dart';
+import 'features/khatma/khatma_screen.dart';
+import 'features/ramadan/ramadan_screen.dart';
 import 'features/settings/adhan_settings_screen.dart';
 import 'features/settings/muezzin_picker_screen.dart';
 import 'features/tasbih/tasbih_screen.dart';
@@ -161,6 +163,8 @@ class SakinahApp extends StatelessWidget {
               '/muezzin': (_) => const MuezzinPickerScreen(),
               '/wird': (_) => const WirdScreen(),
               '/adhan': (_) => const AdhanSettingsScreen(),
+              '/khatma': (_) => const KhatmaScreen(),
+              '/ramadan': (_) => const RamadanScreen(),
             },
             onGenerateRoute: (settings) {
               final name = settings.name ?? '/';

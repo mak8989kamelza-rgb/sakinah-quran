@@ -4,6 +4,8 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 import '../asma/asma_screen.dart';
+import '../khatma/khatma_screen.dart';
+import '../ramadan/ramadan_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../prayer/prayer_screen.dart';
 import '../quran/favorites_screen.dart';
@@ -38,6 +40,18 @@ class MoreScreen extends StatelessWidget {
         subtitle: '${toArabicDigits(state.todayWirdAyahs)} آية اليوم',
         icon: Icons.track_changes_rounded,
         screen: const WirdScreen(),
+      ),
+      (
+        title: 'الختمة',
+        subtitle: '${toArabicDigits(state.khatmaPagesRead)} من ٦٠٤ صفحة',
+        icon: Icons.auto_stories_rounded,
+        screen: const KhatmaScreen(),
+      ),
+      (
+        title: 'رمضان',
+        subtitle: 'الإمساك والإفطار والعدّاد',
+        icon: Icons.nightlight_round,
+        screen: const RamadanScreen(),
       ),
       (
         title: 'أسماء الله الحسنى',
