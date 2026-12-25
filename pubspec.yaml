@@ -34,6 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/quran/quran.json
+    - assets/data/quran_pages.json
     - assets/data/adhkar.json
     - assets/data/asma.json
     - assets/data/adhkar_mawaqif.json
