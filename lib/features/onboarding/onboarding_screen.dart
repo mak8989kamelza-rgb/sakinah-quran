@@ -226,10 +226,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: () => PrayerNotifications.showNow(
-            muezzinId: state.muezzinId,
-            prayerLabel: state.city.name,
-          ),
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            var enabled = await PrayerNotifications.notificationsEnabled();
+            if (!enabled) {
+              enabled = await PrayerNotifications.requestPermissions();
+            }
+            if (!enabled) {
+              if (!mounted) return;
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'الإشعارات مقفولة — اسمح بيها الأول عشان تسمع الأذان',
+                  ),
+                  duration: Duration(seconds: 5),
+                ),
+              );
+              return;
+            }
+            try {
+              await PrayerNotifications.showNow(
+                muezzinId: state.muezzinId,
+                prayerLabel: state.city.name,
+              );
+              if (!mounted) return;
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('الأذان شغال دلوقتي · ارفع صوت الوسائط لو مش سامع'),
+                ),
+              );
+            } catch (e) {
+              if (!mounted) return;
+              messenger.showSnackBar(
+                SnackBar(content: Text('تعذّر تشغيل الصوت: $e')),
+              );
+            }
+          },
           icon: const Icon(Icons.volume_up_rounded),
           label: const Text('جرّب الأذان دلوقتي'),
         ),

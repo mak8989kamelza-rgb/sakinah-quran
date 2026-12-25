@@ -760,6 +760,7 @@ class _PrayerRow extends StatelessWidget {
       color: isNext
           ? palette.accent.withValues(alpha: context.isDark ? 0.22 : 0.14)
           : null,
+      onTap: onToggle,
       child: Row(
         children: [
           Container(
@@ -860,11 +861,16 @@ class _PrayerRow extends StatelessWidget {
             const SizedBox(width: 30)
           else
             GestureDetector(
-              onTap: onToggle,
+              onTap: onToggle == null
+                  ? null
+                  : () {
+                      HapticFeedback.selectionClick();
+                      onToggle!();
+                    },
               behavior: HitTestBehavior.opaque,
               child: Container(
-                width: 30,
-                height: 30,
+                width: 36,
+                height: 36,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,

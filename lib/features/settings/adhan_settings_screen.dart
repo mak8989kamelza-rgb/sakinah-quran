@@ -166,6 +166,24 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
                     style: TextStyle(fontSize: 11),
                   ),
                   onTap: () async {
+                    var notifications =
+                        await PrayerNotifications.notificationsEnabled();
+                    if (!notifications) {
+                      notifications =
+                          await PrayerNotifications.requestPermissions();
+                    }
+                    if (!context.mounted) return;
+                    if (!notifications) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'الإشعارات مقفولة — مفيش أذان هيظهر. اسمح بيها من إعدادات الموبايل',
+                          ),
+                          duration: Duration(seconds: 5),
+                        ),
+                      );
+                      return;
+                    }
                     final exact = await PrayerNotifications.scheduleTest(
                       muezzinId: state.muezzinId,
                       prayerLabel: state.city.name,
@@ -352,6 +370,22 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
                         style: TextStyle(fontSize: 11),
                       ),
                       onTap: () async {
+                        final allowed = await SilentMode.hasAccess();
+                        if (!context.mounted) return;
+                        if (!allowed) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'محتاج إذن «عدم الإزعاج» الأول — من الزرار اللي فوق',
+                              ),
+                              action: SnackBarAction(
+                                label: 'افتح الإذن',
+                                onPressed: SilentMode.openAccessSettings,
+                              ),
+                            ),
+                          );
+                          return;
+                        }
                         await SilentMode.silenceNow(1);
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -606,10 +640,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => PrayerNotifications.showNow(
-              muezzinId: state.muezzinId,
-              prayerLabel: state.city.name,
-            ),
+            onPressed: () => _testAdhanSound(state),
             icon: const Icon(Icons.volume_up_rounded, size: 18),
             label: const Text('جرّب صوت الأذان دلوقتي'),
           ),
@@ -651,7 +682,52 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
 
   TimeOfDay _toTimeOfDay(int minutes) =>
       TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60);
+
+  /// «جرّب صوت الأذان»: بيتأكد من إذن الإشعارات الأول وبعدين بيشغّل الأذان،
+  /// وبيقول للمستخدم بالظبط حصل إيه — بدل ما الزرار يبان كأنه مش شغال.
+  Future<void> _testAdhanSound(AppState state) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var enabled = await PrayerNotifications.notificationsEnabled();
+    if (!enabled) {
+      enabled = await PrayerNotifications.requestPermissions();
+    }
+    if (!enabled) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text(
+            'الإشعارات مقفولة للتطبيق — من إعدادات الموبايل: التطبيقات › سكينة › الإشعارات › اسمح',
+          ),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: 'تمام',
+            onPressed: () {},
+          ),
+        ),
+      );
+      return;
+    }
+    try {
+      await PrayerNotifications.showNow(
+        muezzinId: state.muezzinId,
+        prayerLabel: state.city.name,
+      );
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('الأذان شغال دلوقتي · لو مش سامع حاجة ارفع صوت الوسائط'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('تعذّر تشغيل الصوت: $e')),
+      );
+    }
+    await _refresh();
+  }
 }
+
 
 class _StatusRow extends StatelessWidget {
   const _StatusRow({required this.ok, required this.title, required this.hint});
@@ -677,4 +753,5 @@ class _StatusRow extends StatelessWidget {
       subtitle: ok ? null : Text(hint, style: const TextStyle(fontSize: 10.5)),
     );
   }
+
 }
