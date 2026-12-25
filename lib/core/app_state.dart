@@ -26,6 +26,10 @@ class AppState extends ChangeNotifier {
       (m) => m.name == (_prefs.getString(_kMethod) ?? 'egyptian'),
       orElse: () => CalcMethod.egyptian,
     );
+    _methodChosen = _prefs.getBool(_kMethodChosen) ?? false;
+    if (!_methodChosen) {
+      _method = defaultMethodForCity(Cities.byId(_cityId));
+    }
     _loadPrayed();
     _umrahDone = (_prefs.getStringList(_kUmrahDone) ?? const [])
         .map(int.tryParse)
@@ -56,6 +60,7 @@ class AppState extends ChangeNotifier {
   static const _kOnboarded = 'onboarded';
   static const _kPalette = 'palette_id';
   static const _kMethod = 'prayer_method';
+  static const _kMethodChosen = 'prayer_method_manual';
   static const _kAdhkar = 'adhkar_progress';
   static const _kAdhkarDay = 'adhkar_progress_day';
   static const _kAdhkarStart = 'adhkar_cycle_start';
@@ -204,6 +209,13 @@ class AppState extends ChangeNotifier {
   bool _cityChosen = false;
   bool get cityChosen => _cityChosen;
 
+  /// هل المستخدم اختار طريقة الحساب بنفسه؟ لو لأ، بتتحدد تلقائيًا حسب المدينة.
+  late bool _methodChosen;
+  bool get methodChosen => _methodChosen;
+
+  /// الطريقة اللي بتتحدد تلقائيًا للمدينة الحالية.
+  CalcMethod get autoMethod => defaultMethodForCity(city);
+
   bool _onboarded = false;
   bool get onboarded => _onboarded;
 
@@ -230,6 +242,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> setCity(String id) async {
     _cityId = id;
+    if (!_methodChosen) {
+      _method = defaultMethodForCity(Cities.byId(id));
+      await _prefs.setString(_kMethod, _method.name);
+    }
     _verification = null;
     notifyListeners();
     await _prefs.setString(_kCity, id);
@@ -240,12 +256,23 @@ class AppState extends ChangeNotifier {
 
   Future<void> setMethod(CalcMethod m) async {
     _method = m;
+    _methodChosen = true;
+    await _prefs.setBool(_kMethodChosen, true);
     _verification = null;
     notifyListeners();
     await _prefs.setString(_kMethod, m.name);
     await _prefs.remove(_kVerify);
     await _prefs.remove(_kVerifyDay);
     if (_silentEnabled) await applySilentMode();
+  }
+
+  /// يرجع لطريقة الحساب التلقائية (حسب المدينة) ويلغي الاختيار اليدوي.
+  Future<void> resetMethodToAuto() async {
+    _methodChosen = false;
+    await _prefs.setBool(_kMethodChosen, false);
+    await setMethod(defaultMethodForCity(city));
+    _methodChosen = false;
+    await _prefs.setBool(_kMethodChosen, false);
   }
 
   // ---------- التحقق من المواقيت مقابل مصدر خارجي ----------

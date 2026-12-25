@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/theme.dart';
+import '../../data/models.dart';
+import '../../data/prayer_times.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 import 'adhan_settings_screen.dart';
@@ -229,7 +231,171 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          _SectionTitle('المواقيت'),
+          SoftCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.calculate_rounded,
+                      size: 20, color: palette.accent),
+                  title: const Text('طريقة الحساب',
+                      style: TextStyle(fontFamily: 'Cairo', fontSize: 14)),
+                  subtitle: Text(
+                    state.methodChosen
+                        ? '${state.method.label} · يدوي'
+                        : '${state.method.label} · تلقائي حسب المدينة',
+                    style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 11.5,
+                        color: Theme.of(context).hintColor),
+                  ),
+                  trailing: const Icon(Icons.chevron_left_rounded, size: 20),
+                  onTap: () => _pickMethod(context, state),
+                ),
+                if (state.methodChosen)
+                  ListTile(
+                    dense: true,
+                    leading: Icon(Icons.autorenew_rounded,
+                        size: 18, color: palette.accent),
+                    title: const Text('رجوع للتلقائي',
+                        style: TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                    subtitle: Text(
+                      'هيرجع لـ ${state.autoMethod.label}',
+                      style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                          color: Theme.of(context).hintColor),
+                    ),
+                    onTap: () => state.resetMethodToAuto(),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SoftCard(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'إزاحة الدقايق لكل صلاة',
+                  style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: palette.accent),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  state.prayerTimesVerified
+                      ? 'الفرق بين حساب التطبيق والمصدر الرسمي (بالدقايق).'
+                      : 'المواقيت محسوبة محليًا — مفيش فرق مسجّل.',
+                  style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 10.5,
+                      height: 1.6,
+                      color: Theme.of(context).hintColor),
+                ),
+                const SizedBox(height: 8),
+                for (final prayer in const [
+                  Prayer.fajr,
+                  Prayer.dhuhr,
+                  Prayer.asr,
+                  Prayer.maghrib,
+                  Prayer.isha,
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            prayer.label,
+                            style: const TextStyle(
+                                fontFamily: 'Cairo', fontSize: 13),
+                          ),
+                        ),
+                        Text(
+                          _offsetLabel(state.prayerOffsets[prayer] ?? 0),
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: (state.prayerOffsets[prayer] ?? 0) == 0
+                                ? Theme.of(context).hintColor
+                                : palette.accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// «+٢ د» / «-١ د» / «مطابقة».
+  static String _offsetLabel(int minutes) {
+    if (minutes == 0) return 'مطابقة';
+    final sign = minutes > 0 ? '+' : '-';
+    return '$sign${toArabicDigits(minutes.abs())} د';
+  }
+
+  Future<void> _pickMethod(BuildContext context, AppState state) async {
+    final palette = context.palette;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('طريقة الحساب',
+            style:
+                TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              dense: true,
+              leading: Icon(Icons.autorenew_rounded,
+                  size: 18,
+                  color: state.methodChosen
+                      ? Theme.of(ctx).hintColor
+                      : palette.accent),
+              title: const Text('تلقائي حسب المدينة',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+              subtitle: Text(
+                state.autoMethod.label,
+                style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 11,
+                    color: Theme.of(ctx).hintColor),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                state.resetMethodToAuto();
+              },
+            ),
+            const Divider(height: 8),
+            for (final m in CalcMethod.values)
+              ListTile(
+                dense: true,
+                title: Text(m.label,
+                    style:
+                        const TextStyle(fontFamily: 'Cairo', fontSize: 13)),
+                trailing: state.methodChosen && state.method == m
+                    ? Icon(Icons.check_circle_rounded,
+                        size: 18, color: palette.accent)
+                    : null,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  state.setMethod(m);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

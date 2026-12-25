@@ -20,6 +20,18 @@ extension PrayerLabel on Prayer {
 
 enum CalcMethod { egyptian, mwl, ummAlQura, karachi }
 
+/// الطريقة الافتراضية حسب بلد المدينة (تلقائي)، والمستخدم يقدر يغيّرها يدوي.
+CalcMethod defaultMethodForCity(City city) {
+  switch (city.timeZone) {
+    case 'Africa/Cairo':
+      return CalcMethod.egyptian; // الهيئة المصرية العامة للمساحة
+    case 'Asia/Riyadh':
+      return CalcMethod.ummAlQura;
+    default:
+      return CalcMethod.mwl;
+  }
+}
+
 extension CalcMethodLabel on CalcMethod {
   String get label => switch (this) {
         CalcMethod.egyptian => 'الهيئة المصرية العامة للمساحة',

@@ -499,6 +499,31 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     },
                   ),
                 ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Icon(
+                      state.methodChosen
+                          ? Icons.edit_rounded
+                          : Icons.autorenew_rounded,
+                      size: 13,
+                      color: Theme.of(context).hintColor,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        state.methodChosen
+                            ? 'اختيار يدوي — تقدر ترجع للتلقائي من الإعدادات'
+                            : 'تلقائي حسب المدينة',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 10.5,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
