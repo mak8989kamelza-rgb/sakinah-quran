@@ -9,6 +9,7 @@ import 'data/hijri.dart';
 import 'data/models.dart';
 import 'data/quran_repository.dart';
 import 'features/adhkar/adhkar_screen.dart';
+import 'features/adhkar/hisn_screen.dart';
 import 'features/asma/asma_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
@@ -185,6 +186,7 @@ class SakinahApp extends StatelessWidget {
               '/jumuah': (_) => const JumuahScreen(),
               '/family': (_) => const FamilyTasbihScreen(),
               '/mawaqif': (_) => const MawaqifScreen(),
+              '/hisn': (_) => const HisnScreen(),
               '/kids': (_) => const KidsScreen(),
               '/wird-report': (_) => const WirdReportScreen(),
               '/muezzin': (_) => const MuezzinPickerScreen(),
