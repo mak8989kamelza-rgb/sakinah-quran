@@ -7,7 +7,10 @@ import '../../widgets/premium.dart';
 
 /// «حصن المسلم» كامل: ١٣٤ باب من أذكار الكتاب والسنة، بحث في العناوين.
 class HisnScreen extends StatefulWidget {
-  const HisnScreen({super.key});
+  const HisnScreen({super.key, this.initialChapterId});
+
+  /// لو اتبعت رقم باب (من لينك أو من شاشة تانية) بيفتحه على طول.
+  final int? initialChapterId;
 
   @override
   State<HisnScreen> createState() => _HisnScreenState();
@@ -21,7 +24,24 @@ class _HisnScreenState extends State<HisnScreen> {
   void initState() {
     super.initState();
     HisnRepository.load().then((book) {
-      if (mounted) setState(() => _book = book);
+      if (!mounted) return;
+      setState(() => _book = book);
+      final wanted = widget.initialChapterId;
+      if (wanted != null) {
+        for (final chapter in book.chapters) {
+          if (chapter.id == wanted) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => HisnChapterScreen(
+                  chapter: chapter,
+                  source: book.source,
+                ),
+              ),
+            );
+            break;
+          }
+        }
+      }
     });
   }
 

@@ -200,6 +200,13 @@ class SakinahApp extends StatelessWidget {
             },
             onGenerateRoute: (settings) {
               final name = settings.name ?? '/';
+              if (name.startsWith('/hisn/')) {
+                final id = int.tryParse(name.split('/').last) ?? 1;
+                return MaterialPageRoute(
+                  settings: settings,
+                  builder: (_) => HisnScreen(initialChapterId: id),
+                );
+              }
               if (name.startsWith('/surah/')) {
                 final parts = name.split('/');
                 final number = int.tryParse(parts[2]) ?? 1;
