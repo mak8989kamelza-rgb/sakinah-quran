@@ -145,6 +145,20 @@ class PrayerNotifications {
     await _plugin.cancelAll();
   }
 
+  /// يلغي الإشعارات اللي رقمها في المدى ده بس، ويسيب الباقي (أذكار/جمعة) شغال.
+  static Future<void> cancelRange({required int from, required int to}) async {
+    await init();
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.id >= from && request.id < to) {
+        await _plugin.cancel(id: request.id);
+      }
+    }
+  }
+
+  /// مدى أرقام إشعارات الأذان (يوم × ١٠ + ترتيب الصلاة).
+  static const adhanIdRange = (from: 0, to: 100);
+
   /// يعرض أذانًا فوريًا للتجربة.
   static Future<void> showNow({
     required String muezzinId,
@@ -238,6 +252,80 @@ class PrayerNotifications {
 
     await daily(7001, morningMinutes, 'أذكار الصباح', 'ابدأ يومك بذكر الله');
     await daily(7002, eveningMinutes, 'أذكار المساء', 'اختم يومك بذكر الله');
+  }
+
+  /// تذكير أذكار النوم · إشعار يومي واحد في الوقت اللي يختاره.
+  static Future<void> scheduleSleepReminder({
+    required bool enabled,
+    required int minutes,
+  }) async {
+    await init();
+    await _plugin.cancel(id: 7003);
+    if (!enabled) return;
+    final now = DateTime.now();
+    final at = DateTime(now.year, now.month, now.day)
+        .add(Duration(minutes: minutes));
+    final first = at.isAfter(now) ? at : at.add(const Duration(days: 1));
+    await _plugin.zonedSchedule(
+      id: 7003,
+      title: 'أذكار النوم',
+      body: 'اقرأ أذكار النوم قبل ما تنام · من حصن المسلم',
+      scheduledDate: tz.TZDateTime.from(first, tz.local),
+      notificationDetails: _adhkarDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: 'adhkar:sleep',
+    );
+  }
+
+  /// تذكير أذكار بعد الصلاة · بعد كل فريضة بـ[delayMinutes] دقيقة، ٧ أيام لقدام.
+  static Future<int> scheduleAfterPrayerReminders({
+    required bool enabled,
+    required City city,
+    required CalcMethod method,
+    Map<Prayer, int> offsets = const {},
+    int delayMinutes = 15,
+    int days = 7,
+  }) async {
+    await init();
+    await cancelRange(from: 7100, to: 7200);
+    if (!enabled) return 0;
+
+    const prayers = [
+      Prayer.fajr,
+      Prayer.dhuhr,
+      Prayer.asr,
+      Prayer.maghrib,
+      Prayer.isha,
+    ];
+    final now = DateTime.now();
+    var scheduled = 0;
+    for (var day = 0; day < days; day++) {
+      final date = now.add(Duration(days: day));
+      final times = PrayerTimes.compute(
+          date: date, city: city, method: method, offsets: offsets);
+      for (final prayer in prayers) {
+        final instant = times.times[prayer];
+        if (instant == null) continue;
+        final when = instant.add(Duration(minutes: delayMinutes));
+        if (!when.isAfter(now)) continue;
+        try {
+          await _plugin.zonedSchedule(
+            id: 7100 + day * 10 + prayer.index,
+            title: 'أذكار بعد صلاة ${prayer.label}',
+            body: 'سبحان الله ٣٣ · الحمد لله ٣٣ · الله أكبر ٣٤',
+            scheduledDate: tz.TZDateTime.from(when, tz.local),
+            notificationDetails: _adhkarDetails,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            payload: 'adhkar:after_prayer',
+          );
+          scheduled++;
+        } catch (e) {
+          debugPrint('after-prayer reminder failed: $e');
+        }
+      }
+    }
+    return scheduled;
   }
 
   static NotificationDetails _details(Muezzin muezzin) {
@@ -335,7 +423,7 @@ class PrayerNotifications {
     int days = 10,
   }) async {
     await init();
-    await _plugin.cancelAll();
+    await cancelRange(from: adhanIdRange.from, to: adhanIdRange.to);
     if (prayers.isEmpty) return 0;
 
     // لكل صلاة مؤذنها (ولو مفيش اختيار خاص، المؤذن العام).
@@ -423,7 +511,7 @@ class PrayerNotifications {
   /// يعيد جدولة الأذان حسب إعدادات [state] الحالية.
   static Future<int> rescheduleFor(AppState state) async {
     if (!state.adhanEnabled) {
-      await cancelAll();
+      await cancelRange(from: adhanIdRange.from, to: adhanIdRange.to);
       await state.setAdhanScheduledCount(0);
       return 0;
     }

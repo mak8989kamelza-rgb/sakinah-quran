@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/prayer_notifications.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../adhkar/adhkar_screen.dart';
@@ -18,6 +19,29 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // تحديث تذكيرات الأذكار كل مرة يفتح التطبيق (تذكير ما بعد الصلاة بيتجدول أسبوع لقدام).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final state = AppScope.of(context).state;
+      if (state.afterPrayerReminder) {
+        PrayerNotifications.scheduleAfterPrayerReminders(
+          enabled: true,
+          city: state.city,
+          method: state.method,
+          offsets: state.prayerOffsets,
+        );
+      }
+      if (state.sleepReminder) {
+        PrayerNotifications.scheduleSleepReminder(
+          enabled: true,
+          minutes: state.sleepMinutes,
+        );
+      }
+    });
+  }
 
   static const _pages = [
     HomeScreen(),

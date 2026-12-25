@@ -74,6 +74,9 @@ class AppState extends ChangeNotifier {
   static const _kImsakOffset = 'imsak_offset_minutes';
   static const _kFajrAlarm = 'fajr_alarm';
   static const _kAdhkarReminder = 'adhkar_reminder_enabled';
+  static const _kSleepReminder = 'sleep_reminder_enabled';
+  static const _kSleepMinutes = 'sleep_reminder_minutes';
+  static const _kAfterPrayerReminder = 'after_prayer_reminder_enabled';
   static const _kAdhkarMorning = 'adhkar_morning_minutes';
   static const _kAdhkarEvening = 'adhkar_evening_minutes';
   static const _kAdhanScheduled = 'adhan_scheduled_count';
@@ -883,6 +886,33 @@ class AppState extends ChangeNotifier {
     await _prefs.setInt(_kAdhkarEvening, minutes);
   }
 
+  bool _sleepReminder = false;
+  bool get sleepReminder => _sleepReminder;
+
+  int _sleepMinutes = 1320; // ١٠:٠٠ م
+  int get sleepMinutes => _sleepMinutes;
+
+  bool _afterPrayerReminder = false;
+  bool get afterPrayerReminder => _afterPrayerReminder;
+
+  Future<void> setSleepReminder(bool value) async {
+    _sleepReminder = value;
+    notifyListeners();
+    await _prefs.setBool(_kSleepReminder, value);
+  }
+
+  Future<void> setSleepMinutes(int minutes) async {
+    _sleepMinutes = minutes;
+    notifyListeners();
+    await _prefs.setInt(_kSleepMinutes, minutes);
+  }
+
+  Future<void> setAfterPrayerReminder(bool value) async {
+    _afterPrayerReminder = value;
+    notifyListeners();
+    await _prefs.setBool(_kAfterPrayerReminder, value);
+  }
+
   Future<void> setPreAdhanMinutes(int minutes) async {
     _preAdhanMinutes = minutes < 0 ? 0 : minutes;
     notifyListeners();
@@ -929,6 +959,9 @@ class AppState extends ChangeNotifier {
     _adhkarReminder = _prefs.getBool(_kAdhkarReminder) ?? false;
     _adhkarMorning = _prefs.getInt(_kAdhkarMorning) ?? 390;
     _adhkarEvening = _prefs.getInt(_kAdhkarEvening) ?? 1110;
+    _sleepReminder = _prefs.getBool(_kSleepReminder) ?? false;
+    _sleepMinutes = _prefs.getInt(_kSleepMinutes) ?? 1320;
+    _afterPrayerReminder = _prefs.getBool(_kAfterPrayerReminder) ?? false;
     final prayerMuezzins = _prefs.getString(_kPrayerMuezzins);
     if (prayerMuezzins != null) {
       try {

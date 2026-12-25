@@ -508,6 +508,76 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen>
             ),
           ),
 
+          const SectionHeader('تذكير الأذكار'),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: state.sleepReminder,
+                  activeThumbColor: context.accent,
+                  title: const Text('تذكير أذكار النوم',
+                      style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+                  subtitle: Text(
+                    state.sleepReminder
+                        ? 'كل يوم ${_clockLabel(state.sleepMinutes)}'
+                        : 'إشعار قبل النوم بأذكار النوم',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  onChanged: (value) async {
+                    await state.setSleepReminder(value);
+                    await PrayerNotifications.scheduleSleepReminder(
+                      enabled: value,
+                      minutes: state.sleepMinutes,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+                if (state.sleepReminder)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: _toTimeOfDay(state.sleepMinutes),
+                        );
+                        if (picked == null) return;
+                        final minutes = picked.hour * 60 + picked.minute;
+                        await state.setSleepMinutes(minutes);
+                        await PrayerNotifications.scheduleSleepReminder(
+                          enabled: true,
+                          minutes: minutes,
+                        );
+                        if (mounted) setState(() {});
+                      },
+                      icon: const Icon(Icons.bedtime_rounded, size: 16),
+                      label: Text('وقت التذكير ${_clockLabel(state.sleepMinutes)}',
+                          style: const TextStyle(fontSize: 11.5)),
+                    ),
+                  ),
+                SwitchListTile(
+                  value: state.afterPrayerReminder,
+                  activeThumbColor: context.accent,
+                  title: const Text('تذكير أذكار بعد الصلاة',
+                      style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w600)),
+                  subtitle: const Text(
+                    'بعد كل فريضة بربع ساعة · لمدة أسبوع لقدام',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  onChanged: (value) async {
+                    await state.setAfterPrayerReminder(value);
+                    await PrayerNotifications.scheduleAfterPrayerReminders(
+                      enabled: value,
+                      city: state.city,
+                      method: state.method,
+                      offsets: state.prayerOffsets,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+          ),
           const SectionHeader('صوت الأذان'),
           Card(
             child: ListTile(
