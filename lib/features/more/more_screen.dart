@@ -23,6 +23,7 @@ import '../jumuah/jumuah_screen.dart';
 import '../family/family_tasbih_screen.dart';
 import '../mawaqif/mawaqif_screen.dart';
 import '../adhkar/hisn_screen.dart';
+import '../stats/monthly_stats_screen.dart';
 import '../kids/kids_screen.dart';
 import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
@@ -46,6 +47,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'إحصائياتي',
+        subtitle: 'سجل الشهر — كل صلاة كام يوم',
+        icon: Icons.insights_rounded,
+        screen: const MonthlyStatsScreen(),
       ),
       (
         title: 'حصن المسلم',

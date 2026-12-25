@@ -9,6 +9,9 @@ import '../../data/hijri.dart';
 import '../../data/prayer_times.dart';
 import '../../services/prayer_notifications.dart';
 import '../../widgets/common.dart';
+import '../../data/hisn_repository.dart';
+import '../adhkar/hisn_screen.dart';
+import '../stats/monthly_stats_screen.dart';
 import '../../widgets/premium.dart';
 import '../../core/app_state.dart';
 import '../masjid/masjid_board_screen.dart';
@@ -77,6 +80,31 @@ class _PrayerScreenState extends State<PrayerScreen> {
           content: Text('اتنسخت مواقيت اليوم · الصقها في واتساب'),
         ),
       );
+  }
+
+  /// «الأذكار بعد السلام من الصلاة» — الباب ٢٧ من حصن المسلم.
+  Future<void> _openAfterPrayerAdhkar(BuildContext context) async {
+    final book = await HisnRepository.load();
+    HisnChapter? chapter;
+    for (final c in book.chapters) {
+      if (c.id == 27) {
+        chapter = c;
+        break;
+      }
+    }
+    if (!context.mounted) return;
+    final found = chapter;
+    if (found == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('مش لاقي باب أذكار بعد الصلاة')),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HisnChapterScreen(chapter: found, source: book.source),
+      ),
+    );
   }
 
   /// إعداد مسجدي: اسم المسجد + فارق دقايق الإقامة عن الحساب.
@@ -602,6 +630,30 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.menu_book_rounded,
+                  label: 'أذكار بعد الصلاة',
+                  onTap: () => _openAfterPrayerAdhkar(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.insights_rounded,
+                  label: 'إحصائياتي',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MonthlyStatsScreen(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -1049,4 +1101,49 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
       old.progress != progress || old.gold != gold || old.track != track;
+}
+
+/// زرار صغير تحت المواقيت (أذكار بعد الصلاة / إحصائياتي).
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          color: palette.accent.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.accent.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 15, color: palette.accent),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: palette.accent,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

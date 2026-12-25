@@ -776,6 +776,50 @@ class AppState extends ChangeNotifier {
     return streak;
   }
 
+  /// إحصائيات الشهر: عدد الأيام اللي اتعلّمت فيها كل صلاة.
+  Map<String, int> monthCounts(DateTime month) {
+    final counts = <String, int>{};
+    for (final entry in _prayed.entries) {
+      final parts = entry.key.split('-');
+      if (parts.length != 3) continue;
+      if (int.tryParse(parts[0]) != month.year) continue;
+      if (int.tryParse(parts[1]) != month.month) continue;
+      for (final prayer in entry.value) {
+        counts[prayer] = (counts[prayer] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  /// عدد الأيام في الشهر اللي اتعلّمت فيها الصلوات الخمس كاملة.
+  int fullDaysInMonth(DateTime month) {
+    var full = 0;
+    for (final entry in _prayed.entries) {
+      final parts = entry.key.split('-');
+      if (parts.length != 3) continue;
+      if (int.tryParse(parts[0]) != month.year) continue;
+      if (int.tryParse(parts[1]) != month.month) continue;
+      if (entry.value.length >= 5) full++;
+    }
+    return full;
+  }
+
+  /// عدد الأيام في الشهر اللي فيها أي صلاة معلّمة.
+  int loggedDaysInMonth(DateTime month) {
+    var days = 0;
+    for (final entry in _prayed.entries) {
+      final parts = entry.key.split('-');
+      if (parts.length != 3) continue;
+      if (int.tryParse(parts[0]) != month.year) continue;
+      if (int.tryParse(parts[1]) != month.month) continue;
+      if (entry.value.isNotEmpty) days++;
+    }
+    return days;
+  }
+
+  /// عدد الصلوات المعلّمة في يوم واحد (لخريطة الشهر).
+  int prayedCountOn(DateTime day) => (_prayed[dayKey(day)] ?? const <String>{}).length;
+
   late Set<int> _umrahDone;
   Set<int> get umrahDone => Set.unmodifiable(_umrahDone);
 
