@@ -25,6 +25,7 @@ import '../mawaqif/mawaqif_screen.dart';
 import '../adhkar/hisn_screen.dart';
 import '../stats/monthly_stats_screen.dart';
 import '../quran/hifz_screen.dart';
+import '../quran/mushaf_pages_screen.dart';
 import '../kids/kids_screen.dart';
 import '../wird/wird_report_screen.dart';
 import '../wird/wird_screen.dart';
@@ -48,6 +49,12 @@ class MoreScreen extends StatelessWidget {
         subtitle: state.city.name,
         icon: Icons.access_time_rounded,
         screen: const PrayerScreen(),
+      ),
+      (
+        title: 'المصحف بالصفحات',
+        subtitle: '٦٠٤ صفحة على ترتيب مصحف المدينة',
+        icon: Icons.auto_stories_rounded,
+        screen: const MushafPagesScreen(),
       ),
       (
         title: 'وضع الحفظ',
