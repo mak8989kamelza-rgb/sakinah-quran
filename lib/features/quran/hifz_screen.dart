@@ -6,6 +6,10 @@ import '../../data/models.dart';
 import '../../widgets/common.dart';
 import '../../widgets/premium.dart';
 
+/// نطاق البداية لما تختار سورة: من أول آية لآخر آية فيها.
+({int from, int to, int current}) hifzRangeForSurah(Surah surah) =>
+    (from: 1, to: surah.ayahCount, current: 1);
+
 /// وضع الحفظ: تختار سورة ونطاق آيات، تكرر كل آية بعدد مرات، وتقدر تغطي النص وتسمّع نفسك.
 class HifzScreen extends StatefulWidget {
   const HifzScreen({super.key});
@@ -153,11 +157,12 @@ class _HifzScreenState extends State<HifzScreen> {
                     ],
                     onChanged: (value) {
                       if (value == null) return;
+                      final range = hifzRangeForSurah(data.surahs[value - 1]);
                       setState(() {
                         _surah = value;
-                        _from = 1;
-                        _to = data.surahs[value - 1].ayahCount;
-                        _current = 1;
+                        _from = range.from;
+                        _to = range.to;
+                        _current = range.current;
                         _done = 0;
                         _hidden = false;
                       });
