@@ -37,6 +37,7 @@ flutter:
     - assets/data/adhkar.json
     - assets/data/asma.json
     - assets/data/adhkar_mawaqif.json
+    - assets/data/hisn_full.json
     - assets/audio/
     - assets/tafsir/
     - assets/images/
