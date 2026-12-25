@@ -101,7 +101,7 @@ class _MushafPagesScreenState extends State<MushafPagesScreen> {
 
     return PremiumPage(
       title: 'المصحف',
-      subtitle: 'صفحة ${toArabicDigits(_page)} من ٦٠٤',
+      subtitle: 'مصحف المدينة · ٦٠٤ صفحة',
       actions: [
         GestureDetector(
           onTap: () => _jump(data),
@@ -219,19 +219,19 @@ class _MushafPagesScreenState extends State<MushafPagesScreen> {
                   child: Column(
                     children: [
                       Text(
-                        'صفحة ${toArabicDigits(_page)}',
+                        'صفحة ${toArabicDigits(_page)} من ٦٠٤',
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
                           color: palette.accent,
                         ),
                       ),
                       Text(
-                        '${toArabicDigits(ayahs.length)} آية',
+                        '${toArabicDigits(ayahs.length)} ${_ayahWord(ayahs.length)} في الصفحة',
                         style: TextStyle(
                           fontFamily: 'Cairo',
-                          fontSize: 10,
+                          fontSize: 11.5,
                           color: Theme.of(context).hintColor,
                         ),
                       ),
@@ -250,6 +250,14 @@ class _MushafPagesScreenState extends State<MushafPagesScreen> {
       ),
     );
   }
+}
+
+/// صيغة العدد مع كلمة «آية» بالعربي الصح.
+String _ayahWord(int count) {
+  if (count == 1) return 'آية واحدة';
+  if (count == 2) return 'آيتان';
+  if (count >= 3 && count <= 10) return 'آيات';
+  return 'آية';
 }
 
 class _SurahBand extends StatelessWidget {
